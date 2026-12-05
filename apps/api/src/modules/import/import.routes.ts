@@ -1,6 +1,6 @@
-import { Router, type IRouter, type RequestHandler, type Request, type Response } from 'express';
+import { Router, type IRouter, type RequestHandler, type Request } from 'express';
 import multer from 'multer';
-import { rateLimit } from 'express-rate-limit';
+import { rateLimit, MemoryStore } from 'express-rate-limit';
 import { requireAuth } from '../../middleware/auth';
 import { env } from '../../lib/env';
 import { AppError } from '../../lib/errors';
@@ -36,42 +36,60 @@ const aiUploadSingle: RequestHandler = (req, res, next) =>
     next(err);
   });
 
-// Each generation costs money: limit per user, not per IP
-// Refund only requests rejected before Gemini was contacted (bad file, no access, busy);
-// any call that reached Gemini costs quota, even if it then failed.
-const reachedGemini = (_req: Request, res: Response) => res.statusCode < 400 || !!res.locals['aiCalled'];
-
-const aiGenerateLimiter = rateLimit({
-  windowMs: 60 * 60 * 1000,
-  max: env.AI_GENERATE_PER_HOUR,
-  keyGenerator: (req) => req.user!.id,
-  skipFailedRequests: true,
-  requestWasSuccessful: reachedGemini,
-  message: { error: { code: 'TOO_MANY_REQUESTS', message: 'AI generation limit reached — try again later' } },
-});
-
-// The server's Gemini key is shared by everyone: cap total use per minute and per day.
+// AI generation spends Gemini quota: limit per user, and in total for the server's
+// shared key (per minute and per day).
+// Refunds are manual: a request is refunded only if it ended (any way, including a
+// client disconnect) before Gemini was contacted. The library's skipFailedRequests is
+// not used because it refunds every disconnect, even one after the Gemini call.
 // ponytail: in-memory counters per process; move to a shared store with multiple replicas.
-const geminiKeyLimiters = [
-  { windowMs: 60 * 1000, max: env.GEMINI_MAX_PER_MINUTE, message: 'AI is busy right now — try again in a minute' },
-  { windowMs: 24 * 60 * 60 * 1000, max: env.GEMINI_MAX_PER_DAY, message: "Today's AI generation limit is used up — try again tomorrow" },
-].map(({ windowMs, max, message }) =>
-  rateLimit({
-    windowMs,
-    max,
-    keyGenerator: () => 'server-gemini-key',
-    skipFailedRequests: true,
-    requestWasSuccessful: reachedGemini,
-    message: { error: { code: 'AI_QUOTA', message } },
-  }),
-);
+const GLOBAL_KEY = 'server-gemini-key';
+type Limit = { store: MemoryStore; key: (req: Request) => string };
+
+function aiLimiter(windowMs: number, max: number, code: string, message: string, key: Limit['key']): RequestHandler {
+  const store = new MemoryStore();
+  const limiter = rateLimit({ windowMs, max, store, keyGenerator: key, message: { error: { code, message } } });
+  // Record that this limiter counted the request, so a refund touches only counters it added to
+  return (req, res, next) => {
+    ((res.locals['aiCounted'] ??= []) as Limit[]).push({ store, key });
+    return limiter(req, res, next);
+  };
+}
+
+const aiLimiters = [
+  aiLimiter(60 * 60 * 1000, env.AI_GENERATE_PER_HOUR, 'TOO_MANY_REQUESTS',
+    'AI generation limit reached — try again later', (req) => req.user!.id),
+  aiLimiter(60 * 1000, env.GEMINI_MAX_PER_MINUTE, 'AI_QUOTA',
+    'AI is busy right now — try again in a minute', () => GLOBAL_KEY),
+  aiLimiter(24 * 60 * 60 * 1000, env.GEMINI_MAX_PER_DAY, 'AI_QUOTA',
+    "Today's AI generation limit is used up — try again tomorrow", () => GLOBAL_KEY),
+];
+
+/** Runs before the limiters: give the hits back unless the request reached Gemini. */
+const refundUnlessGeminiCalled: RequestHandler = (req, res, next) => {
+  let settled = false;
+  const settle = () => {
+    if (settled) return;
+    settled = true;
+    if (res.locals['aiCalled']) return;
+    for (const { store, key } of (res.locals['aiCounted'] ?? []) as Limit[]) void store.decrement(key(req));
+  };
+  res.on('finish', settle);
+  res.on('close', settle);
+  next();
+};
 
 export const importRouter: IRouter = Router();
 
 importRouter.use(requireAuth);
 
 importRouter.post('/', importLimiter, upload.single('file'), ctrl.upload);
-importRouter.post('/generate', aiGenerateLimiter, ...geminiKeyLimiters, aiUploadSingle, ctrl.generate);
+importRouter.post(
+  '/generate',
+  refundUnlessGeminiCalled,
+  ...aiLimiters,
+  aiUploadSingle,
+  ctrl.generate,
+);
 importRouter.get('/:importId/preview', ctrl.preview);
 importRouter.patch('/:importId/mapping', ctrl.updateMapping);
 importRouter.post('/:importId/commit', ctrl.commit);
