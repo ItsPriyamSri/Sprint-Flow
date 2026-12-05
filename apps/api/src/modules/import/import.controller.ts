@@ -181,6 +181,10 @@ export async function generate(req: Request, res: Response, next: NextFunction) 
       context: context.trim(),
       file,
       onAiCall: () => {
+        // A disconnect already refunded the quota; don't spend Gemini on a gone client.
+        if (res.writableEnded || res.destroyed) {
+          throw new AppError('CLIENT_DISCONNECTED', 'Client disconnected before generation started', 499);
+        }
         res.locals['aiCalled'] = true;
       },
     });
