@@ -1,18 +1,25 @@
 # SprintFlow
 
-> Upload your Excel workbook. Get a live Scrum planning dashboard — instantly.
+SprintFlow is a Scrum planning app for teams that track their work in Excel. Upload the workbook you already use and it turns into a live dashboard with sprints, epics, a Kanban board, and per-person capacity. If you don't have a spreadsheet yet, attach a spec and describe the work in plain text (or dictate it), and Gemini drafts the sprint plan for you.
 
-SprintFlow converts an existing Excel-based task workflow (e.g. CARR Master Task List) into a project-scoped Scrum platform: **Overview**, **Sprint boards**, **My Work**, **Team capacity**, **Backlog**, and a **Flow** Kanban view. Upload the workbook you already use; within a minute tasks appear on the dashboard and board with sprints, epics, and hour assignments tied to your active project.
+The idea is simple: the scrum master plans and assigns, team members update their own tasks, and everyone looks at the same board instead of emailing spreadsheets around.
 
----
+## What's in it
+
+- **Overview** — sprint health, capacity, and task counts for the active project
+- **Sprints** — board grouped by epic; **Flow** is the drag-and-drop Kanban view
+- **My Work** — members see their own assignments, leads and admins see everyone's
+- **Team capacity and Backlog** views
+- **Excel import** with column mapping, row-level validation, preview, and rollback
+- **AI sprint generation** from a PRD or spec file plus typed or dictated context
 
 ## Run locally
 
-**Prerequisites:** Node.js 20+, pnpm 9+, Docker (Postgres)
+You need Node.js 20+, pnpm 9+, and Docker for Postgres.
 
 ```bash
 pnpm install
-cp .env.example .env          # first time only — defaults work for local dev
+cp .env.example .env          # first time only; the defaults work for local dev
 docker compose -f docker-compose.dev.yml up -d
 pnpm db:migrate && pnpm db:seed
 pnpm dev
@@ -20,176 +27,95 @@ pnpm dev
 
 | Service | URL |
 |---------|-----|
-| **Web app** | http://localhost:3002 |
-| **API** | http://localhost:3001 |
-| **Health check** | http://localhost:3001/api/v1/health → `{"status":"ok","db":"ok"}` |
+| Web app | http://localhost:3002 |
+| API | http://localhost:3001 |
+| Health check | http://localhost:3001/api/v1/health |
 
-**Login (after seed):** `admin@sprintflow.local` / `Admin1234!` (Super Admin)
+After seeding, log in with `admin@sprintflow.local` / `Admin1234!`. These are local dev defaults; the seed script refuses to run with weak or default passwords when `NODE_ENV=production`.
 
-`pnpm dev` starts both API and web via Turbo. To run one service only:
+`pnpm dev` starts the API and web together through Turbo. To run just one:
 
 ```bash
 pnpm --filter @sprintflow/api dev   # API on :3001
 pnpm --filter @sprintflow/web dev   # Web on :3002
 ```
 
-**Database:** Postgres runs in Docker on host port **5433** (`postgresql://sprintflow:sprintflow@localhost:5433/sprintflow`). Connection string is in `.env.example`.
+Postgres runs in Docker on host port 5433 (`postgresql://sprintflow:sprintflow@localhost:5433/sprintflow`). Stop it with `docker compose -f docker-compose.dev.yml down`.
 
-**Stop Postgres:** `docker compose -f docker-compose.dev.yml down`
+## Importing work
 
----
+Both import types live on the Import page and bind to the active project.
 
-## Using the app
+### From Excel
 
-1. Open http://localhost:3002 → sign in
-2. Land on **Overview** — sprint health, capacity, task counts
-3. **Import** (sidebar or `/import`) → upload `.xlsx` → map columns → commit
-4. Open **Sprints** for the epic-grouped board; **Flow** (`/board`) for Kanban drag-and-drop
-5. **My Work** — admins see all members' tasks; members see their own assignments
+Upload an `.xlsx`, map the columns, review the preview, and commit. The parser finds the task sheet and header row on its own, keeps decimal IDs like `0.7` intact, and flags each row as valid, warning, error, or skipped. Re-importing the same workbook upserts by `externalId` rather than duplicating tasks.
 
-**Re-import:** Same workbook upserts by `externalId` and re-links sprints/epics to the active project.
+### From a spec with AI
 
-**Note:** Imports bind to the **active project**. Tasks without sprint linkage appear on Flow but not Overview — re-import to repair.
+Attach a PDF, Markdown, or text spec (or skip the file) and describe the work: team, roles, deadlines. There's a dictation button if you'd rather talk than type. Gemini returns sprints, epics, and tasks with owners matched against your project roster; people named in the context who don't have accounts become placeholder members an admin can link later.
 
----
+This needs `GEMINI_API_KEY` in `.env` (a free-tier key from Google AI Studio works). Usage is capped so one shared key doesn't get drained: 10 generations per user per hour, and 10 per minute / 200 per day across the server by default. All of these are configurable in `.env`.
 
-## Production (Docker Compose)
+### Undoing an import
+
+Every import can be rolled back with `POST /api/v1/imports/:importId/rollback`. Rollback deletes that import's tasks, the sprints and epics it created (if nothing else uses them), and any placeholder members it added. Nothing from other imports is touched.
+
+## Deployment
+
+The hosted instance runs the web app on Vercel and the API plus Postgres on Railway. The API builds from `docker/Dockerfile.api` per `railway.toml`, runs `prisma migrate deploy` on startup, and is health-checked at `/api/v1/health`. Pushes to `main` deploy automatically on both platforms. Set `CORS_ORIGIN` on the API to the web URL, and `NEXT_PUBLIC_API_URL` on the web to the API URL.
+
+To self-host instead, there's a full-stack compose file:
 
 ```bash
 cp .env.example .env
-# Set strong secrets — API refuses dev placeholders in NODE_ENV=production
+# set strong secrets; the API rejects dev placeholders in production
 openssl rand -hex 32   # JWT_ACCESS_SECRET
 openssl rand -hex 32   # JWT_REFRESH_SECRET
-
 docker compose up --build -d
 ```
 
-Web on port **3000** in production Docker (dev uses **3002**). Required env vars: `DATABASE_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `CORS_ORIGIN`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`.
+Required env vars: `DATABASE_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `CORS_ORIGIN`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`. The web container serves on port 3000 in this setup.
 
-Smoke test: `curl http://localhost:3001/api/v1/health`
+## Roles and access
 
----
+There are three levels that matter day to day:
 
-## Other commands (when needed)
+- **Super admin** — manages users at `/settings/admin`, bypasses project checks, stays out of assignee rosters. Set via seed or the admin API.
+- **Lead** — per project. Creates and edits tasks, sprints, epics, and assignments; imports work; sees the whole team's load.
+- **Member** — the default. Reads everything, but only updates workflow fields (done, blocked, deferred, column) on tasks assigned to them.
+
+Users whose email matches `ALLOWED_EMAIL_DOMAINS` can log in with the `DEFAULT_MEMBER_PASSWORD` and get provisioned automatically as members, forced to change their password on first login. Super admin emails (`SUPER_ADMIN_EMAILS`) are excluded from this and must be seeded.
+
+Auth is JWT: 15-minute access tokens plus a rotating 7-day refresh token in an httpOnly cookie. Every write route goes through the permission engine in `apps/api/src/lib/permissions.ts`. Login is rate-limited to 10 attempts per minute per IP.
+
+## Repository layout
+
+```
+apps/
+  api/          Express REST API, mounted at /api/v1
+  web/          Next.js 15 App Router
+packages/
+  db/           Prisma schema, migrations, seed
+  shared/       Zod schemas and shared types
+  ui/           Shared Tailwind components
+docker-compose.dev.yml    Postgres only, for local dev
+docker-compose.yml        Full stack, for self-hosting
+```
+
+## Common commands
 
 | Task | Command |
 |------|---------|
 | Typecheck | `pnpm typecheck` |
-| Prisma Studio (browse DB) | `pnpm --filter @sprintflow/db studio` |
-| Regenerate client after schema change | `pnpm db:generate` |
-| New migration (dev) | `cd packages/db && pnpm exec prisma migrate dev --name describe_change` |
-| Reset DB (destructive) | `pnpm --filter @sprintflow/db exec prisma migrate reset --force` |
 | Format | `pnpm format` |
+| Browse the database | `pnpm --filter @sprintflow/db studio` |
+| Regenerate Prisma client | `pnpm db:generate` |
+| New migration | `cd packages/db && pnpm exec prisma migrate dev --name describe_change` |
+| Reset local DB (destructive) | `pnpm --filter @sprintflow/db exec prisma migrate reset --force` |
 
----
+## Ops notes
 
-## Operations runbook
-
-### Apply migrations after upgrade
-
-```bash
-docker compose up --build -d
-```
-
-API entrypoint runs `prisma migrate deploy` on start.
-
-### Roll back a bad import
-
-```bash
-curl -H "Authorization: Bearer <token>" \
-  "http://localhost:3001/api/v1/imports/<importId>/preview?workspaceId=<workspaceId>"
-
-curl -X POST -H "Authorization: Bearer <token>" \
-  "http://localhost:3001/api/v1/imports/<importId>/rollback?workspaceId=<workspaceId>"
-```
-
-### Rotate JWT secrets
-
-Update `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` in `.env`, restart API — all sessions invalidate.
-
-### Increase upload limit
-
-Set `STORAGE_MAX_FILE_SIZE_MB=50` in `.env`; update multer limit in `apps/api/src/modules/import/import.routes.ts` if needed.
-
-### Swap local storage for S3
-
-Implement `StorageDriver` in `apps/api/src/lib/storage.ts`, set `STORAGE_DRIVER=s3`.
-
----
-
-## Monorepo structure
-
-```
-apps/
-  api/          Express REST API — /api/v1/
-  web/          Next.js 15 App Router
-packages/
-  db/           Prisma schema, migrations, seed
-  shared/       Zod schemas + shared TypeScript types
-  ui/           Shared Tailwind components
-docker-compose.dev.yml    Postgres only (local dev)
-docker-compose.yml        Full stack (production)
-```
-
-`PROGRESS.md` and `AI_ROADMAP.md` are gitignored — local reference only. Feature plans live in `implementation-plan.md`.
-
----
-
-## Import pipeline
-
-1. **Upload** — validates XLSX/XLS, size limit, stores file
-2. **Detect** — finds "Master Task List" sheet; dynamic header row
-3. **Normalize** — preserves decimal IDs (`0.7`, `13.5`) via cell formatted text
-4. **Validate** — per-row VALID / WARNING / ERROR / SKIPPED
-5. **Preview** — user reviews and can remap columns
-6. **Commit** — transactional: project, sprints, epics, tasks, `TaskAssignment` hours from Excel
-7. **Rollback** — removes tasks from that import only
-
----
-
-## Auth & Roles
-
-### Three-tier RBAC
-
-| Tier | How set | Permissions |
-|------|---------|-------------|
-| **Super Admin** | `User.role = SUPER_ADMIN` via seed or admin API | Full bypass on all API checks; excluded from assignee rosters; can manage users via `/settings/admin` |
-| **Lead** | `ProjectMember.role = LEAD` per project | Create/edit/delete tasks, sprints, epics, assignments, import in their project; see all members' work |
-| **Member** (default) | `User.role = MEMBER` | Read all data; write workflow fields (`done`, `blocked`, `deferred`, `columnId`) on assigned tasks only |
-
-### JIT provisioning
-
-Users with an email matching `ALLOWED_EMAIL_DOMAINS` (comma-separated in `.env`) can log in with the `DEFAULT_MEMBER_PASSWORD` without a pre-created account. They are auto-provisioned as `MEMBER`, joined to the default workspace, and forced to change their password on first login.
-
-Super admin emails (`SUPER_ADMIN_EMAILS`) are excluded from JIT and must be seeded explicitly.
-
-### Admin API (`/api/v1/admin/*`)
-
-All routes require `SUPER_ADMIN`. Available at `/settings/admin` in the UI:
-
-| Endpoint | Action |
-|----------|--------|
-| `GET /admin/users` | List all users |
-| `PATCH /admin/users/:id/lead` | Promote/demote project lead |
-| `PATCH /admin/users/:id/status` | Activate / deactivate |
-| `POST /admin/users/:id/reset-password` | Reset to `DEFAULT_MEMBER_PASSWORD` |
-
-### Rate limiting
-
-Login endpoint: **10 requests/minute/IP** (returns `429` when exceeded).
-
----
-
-## Architecture
-
-```
-Browser (Next.js)  →  Express API (/api/v1/*)  →  PostgreSQL (Prisma)
-                                               →  Local FS / S3 (uploads)
-```
-
-- JWT access (15 min) + rotating refresh (7 days, httpOnly cookie)
-- Global roles: `SUPER_ADMIN` / `MEMBER`; workspace roles: `OWNER` / `ADMIN` / `MEMBER` / `VIEWER`; project roles: `LEAD` / `MEMBER` / `VIEWER`
-- Permission engine in `apps/api/src/lib/permissions.ts` — all write routes call `assertCan` before mutating data
-- **My Work:** leads/super admin get `allMembersWork[]`; members see own assignments only
-- Task mutations logged in `ActivityLog`
-- Fractional positions for O(1) card reorder
+- Migrations apply automatically on API startup; a deploy is usually all an upgrade needs.
+- Rotating `JWT_ACCESS_SECRET` / `JWT_REFRESH_SECRET` invalidates all sessions.
+- Uploads go to local disk by default. To use S3, implement the driver interface in `apps/api/src/lib/storage.ts` and set `STORAGE_DRIVER=s3`.
+- If the API can't reach Postgres it fails its healthcheck and Railway stops the deploy. Check the database service first when a deploy goes red.
