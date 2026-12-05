@@ -1,11 +1,11 @@
 'use client';
 
+import { useActiveWorkspaceId } from '@/hooks/useActiveWorkspace';
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useProjectStore } from '@/store/project.store';
 import { getBacklog } from '@/lib/api/projects';
 import { updateTask } from '@/lib/api/tasks';
-import { useAuthStore } from '@/store/auth.store';
 import type { SprintTaskDto, SprintDto } from '@sprintflow/shared';
 
 const PRIORITY_COLORS: Record<string, string> = {
@@ -319,7 +319,7 @@ function BacklogContent({
 export default function BacklogPage() {
   const activeProjectId = useProjectStore((s) => s.activeProjectId);
   const activeProject = useProjectStore((s) => s.activeProject);
-  const workspaceId = useAuthStore((s) => s.defaultWorkspaceId) ?? '';
+  const workspaceId = useActiveWorkspaceId() ?? '';
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ['backlog', activeProjectId],

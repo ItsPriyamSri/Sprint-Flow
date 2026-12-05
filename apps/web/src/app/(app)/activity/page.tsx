@@ -1,8 +1,8 @@
 'use client';
 
+import { useActiveWorkspaceId } from '@/hooks/useActiveWorkspace';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useAuthStore } from '@/store/auth.store';
 import { getActivity, describeActivity, timeAgo, type ActivityEntry } from '@/lib/api/activity';
 import Link from 'next/link';
 
@@ -63,7 +63,7 @@ function getAvatarBgColor(id: string): string {
 }
 
 export default function ActivityPage() {
-  const workspaceId = useAuthStore((s) => s.defaultWorkspaceId) ?? '';
+  const workspaceId = useActiveWorkspaceId() ?? '';
 
   // First page: always fetched fresh, auto-refreshes, data comes directly from RQ (no local state).
   const { data: firstPageData, isLoading, isError } = useQuery({

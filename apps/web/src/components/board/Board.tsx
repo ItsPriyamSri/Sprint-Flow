@@ -1,5 +1,6 @@
 'use client';
 
+import { useActiveWorkspaceId } from '@/hooks/useActiveWorkspace';
 import { useRef, useState } from 'react';
 import {
   DndContext,
@@ -33,7 +34,6 @@ import {
 import { moveTask } from '@/lib/api/tasks';
 import { useBoardStore } from '@/store/board.store';
 import { confirm } from '@/store/confirm.store';
-import { useAuthStore } from '@/store/auth.store';
 import { useProjectStore } from '@/store/project.store';
 import { BoardColumn } from './BoardColumn';
 import { DragOverlayCard } from './DragOverlayCard';
@@ -47,7 +47,7 @@ interface Props {
 }
 
 export function Board({ boardId }: Props) {
-  const authWorkspaceId = useAuthStore((s) => s.defaultWorkspaceId);
+  const authWorkspaceId = useActiveWorkspaceId();
   const activeProjectId = useProjectStore((s) => s.activeProjectId);
   const { openTask, activeView, filters } = useBoardStore();
   const queryClient = useQueryClient();

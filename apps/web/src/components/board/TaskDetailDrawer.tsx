@@ -8,7 +8,7 @@ import { useAuthStore } from '@/store/auth.store';
 import { confirm } from '@/store/confirm.store';
 import { ApiError } from '@/lib/api/client';
 import { getActivity, describeActivity, timeAgo } from '@/lib/api/activity';
-import { getMyWorkspace } from '@/lib/api/workspaces';
+import { useActiveWorkspace, useActiveWorkspaceId, getActiveWorkspaceId } from '@/hooks/useActiveWorkspace';
 import { useBoardStore } from '@/store/board.store';
 import {
   boardQueryKey,
@@ -325,7 +325,7 @@ export function TaskDetailDrawer({ boardId, workspaceId }: Props) {
   const [form, setForm] = useState<FormState>(emptyForm);
   const [mounted, setMounted] = useState(false);
   const formInitForTask = useRef<string | null>(null);
-  const authWorkspaceId = useAuthStore((s) => s.defaultWorkspaceId);
+  const authWorkspaceId = useActiveWorkspaceId();
   const user = useAuthStore((s) => s.user);
 
   const wsId = workspaceId || authWorkspaceId || '';
@@ -347,11 +347,7 @@ export function TaskDetailDrawer({ boardId, workspaceId }: Props) {
     refetchOnWindowFocus: false,
   });
 
-  const { data: workspace } = useQuery({
-    queryKey: ['workspace'],
-    queryFn: getMyWorkspace,
-    staleTime: 60_000,
-  });
+  const { data: workspace } = useActiveWorkspace();
 
 
   const { data: activityResult } = useQuery({
@@ -458,7 +454,7 @@ export function TaskDetailDrawer({ boardId, workspaceId }: Props) {
     const workspaceId =
       wsId ||
       board?.workspaceId ||
-      useAuthStore.getState().defaultWorkspaceId ||
+      getActiveWorkspaceId() ||
       '';
 
     if (!taskId || !workspaceId) {

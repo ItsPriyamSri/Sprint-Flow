@@ -1,5 +1,6 @@
 'use client';
 
+import { useActiveWorkspaceId } from '@/hooks/useActiveWorkspace';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -495,7 +496,7 @@ export default function OnboardingPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
-  const workspaceId = useAuthStore((s) => s.defaultWorkspaceId) ?? '';
+  const workspaceId = useActiveWorkspaceId() ?? '';
   const setActiveProject = useProjectStore((s) => s.setActiveProject);
 
   const [step, setStep] = useState(1);

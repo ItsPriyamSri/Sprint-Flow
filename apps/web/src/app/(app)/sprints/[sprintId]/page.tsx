@@ -1,14 +1,14 @@
 'use client';
 
+import { useActiveWorkspaceId } from '@/hooks/useActiveWorkspace';
 import { use } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useAuthStore } from '@/store/auth.store';
 import { getSprintBoard } from '@/lib/api/projects';
 import { SprintBoardView } from '@/components/scrum/SprintBoardView';
 
 export default function SprintBoardPage({ params }: { params: Promise<{ sprintId: string }> }) {
   const { sprintId } = use(params);
-  const workspaceId = useAuthStore((s) => s.defaultWorkspaceId) ?? '';
+  const workspaceId = useActiveWorkspaceId() ?? '';
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['sprint-board', sprintId],

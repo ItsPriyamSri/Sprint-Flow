@@ -1,10 +1,10 @@
 'use client';
 
+import { useActiveWorkspaceId } from '@/hooks/useActiveWorkspace';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useProjectStore } from '@/store/project.store';
-import { useAuthStore } from '@/store/auth.store';
 import { getProjectEpics } from '@/lib/api/projects';
 import { updateTask } from '@/lib/api/tasks';
 import { EpicFormModal } from '@/components/scrum/EpicFormModal';
@@ -18,7 +18,7 @@ const PRIORITY_COLORS: Record<string, string> = {
 
 function TaskRow({ task }: { task: EpicTaskItemDto }) {
   const queryClient = useQueryClient();
-  const wsId = useAuthStore((s) => s.defaultWorkspaceId);
+  const wsId = useActiveWorkspaceId();
   const activeProjectId = useProjectStore((s) => s.activeProjectId);
 
   const doneMutation = useMutation({

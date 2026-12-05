@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useBoardStore } from '@/store/board.store';
 import { useProjectStore } from '@/store/project.store';
-import { getMyWorkspace } from '@/lib/api/workspaces';
+import { useActiveWorkspace } from '@/hooks/useActiveWorkspace';
 import { listWorkspaceUsers } from '@/lib/api/users';
 
 const PRIORITIES = ['P0', 'P1', 'P2'] as const;
@@ -21,11 +21,7 @@ export function FilterBar({ workspaceId }: Props) {
   // fresh workspace query — avoids relying on stale activeProject object.
   const activeProjectId = useProjectStore((s) => s.activeProjectId);
 
-  const { data: workspace } = useQuery({
-    queryKey: ['workspace'],
-    queryFn: getMyWorkspace,
-    staleTime: 60_000,
-  });
+  const { data: workspace } = useActiveWorkspace();
 
   const { data: usersResult } = useQuery({
     queryKey: ['users', workspaceId],
