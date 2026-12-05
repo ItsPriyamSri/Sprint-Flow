@@ -111,6 +111,8 @@ export async function generateAiImport(input: {
   userId: string;
   context: string;
   file: SpecFile | null;
+  /** Called right before Gemini is contacted, so rate limits can count the call. */
+  onAiCall?: () => void;
 }) {
   const { workspaceId, projectId, userId, context, file } = input;
   if (!env.GEMINI_API_KEY) {
@@ -196,6 +198,7 @@ export async function generateAiImport(input: {
     throw new AppError('AI_BUSY', 'Several plans are being generated right now. Try again in a minute.', 503);
   }
   inFlight++;
+  input.onAiCall?.();
   let plan: AiSprintPlan;
   try {
     plan = await callGemini(parts);

@@ -1,4 +1,4 @@
-import { Router, type IRouter, type RequestHandler } from 'express';
+import { Router, type IRouter, type RequestHandler, type Request, type Response } from 'express';
 import multer from 'multer';
 import { rateLimit } from 'express-rate-limit';
 import { requireAuth } from '../../middleware/auth';
@@ -37,11 +37,16 @@ const aiUploadSingle: RequestHandler = (req, res, next) =>
   });
 
 // Each generation costs money: limit per user, not per IP
+// Refund only requests rejected before Gemini was contacted (bad file, no access, busy);
+// any call that reached Gemini costs quota, even if it then failed.
+const reachedGemini = (_req: Request, res: Response) => res.statusCode < 400 || !!res.locals['aiCalled'];
+
 const aiGenerateLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   max: env.AI_GENERATE_PER_HOUR,
   keyGenerator: (req) => req.user!.id,
-  skipFailedRequests: true, // bad files and AI errors don't use up the quota
+  skipFailedRequests: true,
+  requestWasSuccessful: reachedGemini,
   message: { error: { code: 'TOO_MANY_REQUESTS', message: 'AI generation limit reached — try again later' } },
 });
 
@@ -56,6 +61,7 @@ const geminiKeyLimiters = [
     max,
     keyGenerator: () => 'server-gemini-key',
     skipFailedRequests: true,
+    requestWasSuccessful: reachedGemini,
     message: { error: { code: 'AI_QUOTA', message } },
   }),
 );

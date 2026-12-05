@@ -180,6 +180,9 @@ export async function generate(req: Request, res: Response, next: NextFunction) 
       userId: req.user!.id,
       context: context.trim(),
       file,
+      onAiCall: () => {
+        res.locals['aiCalled'] = true;
+      },
     });
     res.status(201).json(result);
   } catch (e) {
