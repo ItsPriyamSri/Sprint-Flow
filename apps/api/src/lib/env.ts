@@ -47,4 +47,13 @@ export const env = {
   SUPER_ADMIN_EMAILS: opt('SUPER_ADMIN_EMAILS', ''),
   DEFAULT_WORKSPACE_SLUG: process.env['DEFAULT_WORKSPACE_SLUG'] ?? '',
   DEFAULT_PROJECT_ID: process.env['DEFAULT_PROJECT_ID'] ?? '',
+  // AI sprint generation. Optional: the feature returns 503 when the key is unset.
+  // Use a paid-tier key: free-tier prompts may be used by Google to improve products.
+  GEMINI_API_KEY: opt('GEMINI_API_KEY', ''),
+  GEMINI_MODEL: opt('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
+  // A typo must not disable the cost guard: fall back to 10
+  AI_GENERATE_PER_HOUR: parseInt(opt('AI_GENERATE_PER_HOUR', '10'), 10) || 10,
+  // Caps on the server's own key, shared by every user (stay under the Gemini plan's quota)
+  GEMINI_MAX_PER_MINUTE: parseInt(opt('GEMINI_MAX_PER_MINUTE', '10'), 10) || 10,
+  GEMINI_MAX_PER_DAY: parseInt(opt('GEMINI_MAX_PER_DAY', '200'), 10) || 200,
 } as const;

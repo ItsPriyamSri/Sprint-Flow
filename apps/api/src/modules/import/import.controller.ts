@@ -3,6 +3,7 @@ import { z } from 'zod';
 import * as importService from './import.service';
 import { AppError } from '../../lib/errors';
 import { env } from '../../lib/env';
+import { generateAiImport, type SpecFile } from './ai/generate';
 
 const ALLOWED_EXTENSIONS = new Set(['.xlsx', '.xls']);
 const ALLOWED_MIMES = new Set([
@@ -132,6 +133,55 @@ export async function rollback(req: Request, res: Response, next: NextFunction) 
 
     const result = await importService.rollbackImport(importId, workspaceId, req.user!.id);
     res.json(result);
+  } catch (e) {
+    next(e);
+  }
+}
+
+// ─── AI generation ───────────────────────────────────────────────────────────
+
+const GenerateBodySchema = z.object({
+  projectId: z.string().min(1).max(100),
+  context: z.string().max(8000).default(''),
+});
+
+function toSpecFile(file: Express.Multer.File): SpecFile {
+  const ext = file.originalname.slice(file.originalname.lastIndexOf('.')).toLowerCase();
+  if (ext === '.pdf') {
+    // Check magic bytes, not the client-supplied MIME type
+    if (file.buffer.subarray(0, 5).toString('latin1') !== '%PDF-') {
+      throw new AppError('INVALID_FILE', 'That file is not a valid PDF', 422);
+    }
+    return { originalname: file.originalname, kind: 'pdf', buffer: file.buffer };
+  }
+  if (ext === '.md' || ext === '.txt' || ext === '.markdown') {
+    try {
+      new TextDecoder('utf-8', { fatal: true }).decode(file.buffer);
+    } catch {
+      throw new AppError('INVALID_FILE', 'Text files must be UTF-8', 422);
+    }
+    return { originalname: file.originalname, kind: 'text', buffer: file.buffer };
+  }
+  throw new AppError('INVALID_FILE', 'Only .pdf, .md and .txt files are accepted', 422);
+}
+
+export async function generate(req: Request, res: Response, next: NextFunction) {
+  try {
+    const workspaceId = getWorkspaceId(req);
+    const { projectId, context } = GenerateBodySchema.parse(req.body ?? {});
+    const file = req.file ? toSpecFile(req.file) : null;
+    if (!file && context.trim().length < 20) {
+      throw new AppError('BAD_REQUEST', 'Attach a spec or describe the work (at least 20 characters)', 400);
+    }
+
+    const result = await generateAiImport({
+      workspaceId,
+      projectId,
+      userId: req.user!.id,
+      context: context.trim(),
+      file,
+    });
+    res.status(201).json(result);
   } catch (e) {
     next(e);
   }

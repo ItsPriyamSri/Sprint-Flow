@@ -17,6 +17,13 @@ export interface ImportStats {
   sprints: number;
   epics: number;
   owners: number;
+  // AI-generated imports only
+  source?: 'ai';
+  projectId?: string;
+  aiNotes?: string | null;
+  aiWarnings?: string[];
+  newMembers?: string[];
+  addedMembers?: string[];
 }
 
 export interface ImportRow {
@@ -49,6 +56,29 @@ export interface CommitResponse {
   errors: number;
   boardId: string;
   projectId?: string;
+  createdMembers?: number;
+}
+
+export interface GenerateResponse {
+  importId: string;
+  stats: ImportStats;
+}
+
+/** Sends a spec (optional) + free-text context to the AI planner. Can take up to ~90 s. */
+export async function generateSprintPlan(input: {
+  workspaceId: string;
+  projectId: string;
+  context: string;
+  file: File | null;
+}): Promise<GenerateResponse> {
+  const form = new FormData();
+  if (input.file) form.append('file', input.file);
+  form.append('projectId', input.projectId);
+  form.append('context', input.context);
+  return apiFetch(`/imports/generate?workspaceId=${input.workspaceId}`, {
+    method: 'POST',
+    body: form,
+  });
 }
 
 export async function uploadWorkbook(

@@ -20,6 +20,10 @@ export interface NormalizedRow {
   hoursN: number | null;
   hoursI: number | null;
   hoursTotal: number | null;
+  // AI imports only: owner already resolved at generate time (see import/ai/plan.ts)
+  projectMemberId?: string | null; // existing member of the target project
+  userId?: string | null;          // workspace user to add to the project
+  newMember?: boolean;             // create an UNCLAIMED name stub for ownerName
 }
 
 export interface ValidationMessage {

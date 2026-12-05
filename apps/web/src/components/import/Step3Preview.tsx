@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useRef, useState } from 'react';
-import type { ImportRow, PreviewResponse } from '@/lib/api/import';
+import type { ImportRow, ImportStats, PreviewResponse } from '@/lib/api/import';
 
 const STATUS_STYLES = {
   VALID:     { dot: 'bg-green-500',  badge: 'bg-green-100 text-green-700',  label: 'Valid' },
@@ -110,10 +110,61 @@ function RowValidationStatus({ row }: { row: ImportRow }) {
   );
 }
 
+function AiPlanSummary({ stats, projectName }: { stats: ImportStats | null; projectName: string | null }) {
+  if (!stats) return null;
+  const newMembers = stats.newMembers ?? [];
+  const added = stats.addedMembers ?? [];
+  const warnings = stats.aiWarnings ?? [];
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-slate-600">
+        Creating in <span className="font-semibold text-slate-800">{projectName ?? 'the selected project'}</span>
+      </p>
+
+      {(newMembers.length > 0 || added.length > 0) && (
+        <div className="rounded-xl border border-indigo-200 bg-indigo-50/60 p-4 text-sm">
+          <p className="font-semibold text-indigo-900">People</p>
+          {newMembers.length > 0 && (
+            <p className="mt-1 text-indigo-900">
+              New placeholders: <span className="font-medium">{newMembers.join(', ')}</span>
+              <span className="block text-xs text-indigo-700">
+                They can&apos;t log in yet. After importing, link each to an account in Admin → Users.
+                Misheard a name? Go back and fix it before importing.
+              </span>
+            </p>
+          )}
+          {added.length > 0 && (
+            <p className="mt-2 text-indigo-900">
+              Added to this project from your workspace: <span className="font-medium">{added.join(', ')}</span>
+            </p>
+          )}
+        </div>
+      )}
+
+      {warnings.length > 0 && (
+        <div className="rounded-xl border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-900">
+          <p className="font-semibold">Check these</p>
+          <ul className="mt-1 list-disc space-y-0.5 pl-5">
+            {warnings.map((w, i) => <li key={i}>{w}</li>)}
+          </ul>
+        </div>
+      )}
+
+      {stats.aiNotes && (
+        <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700">
+          <p className="font-semibold text-slate-800">AI assumptions</p>
+          <p className="mt-1 whitespace-pre-line">{stats.aiNotes}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 interface Props {
   preview: PreviewResponse;
   targetProjectName?: string | null;
   canCommit?: boolean;
+  aiMode?: boolean; // AI plan: project is fixed, no mapping to go back to
   onCommit: (newProjectName?: string) => void;
   onBack: () => void;
   loading: boolean;
@@ -126,6 +177,7 @@ export function Step3Preview({
   preview,
   targetProjectName,
   canCommit: canCommitProject = true,
+  aiMode = false,
   onCommit,
   onBack,
   loading,
@@ -154,14 +206,18 @@ export function Step3Preview({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-semibold text-slate-800">Preview import</h2>
+        <h2 className="text-xl font-semibold text-slate-800">{aiMode ? 'Review AI plan' : 'Preview import'}</h2>
         <p className="mt-1 text-sm text-slate-500">
-          Review the rows below before committing. Errors will be skipped; warnings are imported with a flag.
+          {aiMode
+            ? 'Nothing is created until you import. Check owners, sprints and the notes below; to change the plan, go back, adjust your context and generate again.'
+            : 'Review the rows below before committing. Errors will be skipped; warnings are imported with a flag.'}
         </p>
       </div>
 
+      {aiMode && <AiPlanSummary stats={stats} projectName={targetProjectName ?? null} />}
+
       {/* Project target */}
-      <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
+      <div className={`rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3 ${aiMode ? 'hidden' : ''}`}>
         <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Import destination</p>
         <div className="flex gap-2">
           <button
@@ -311,7 +367,7 @@ export function Step3Preview({
           disabled={loading}
           className="flex-1 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50"
         >
-          ← Edit mapping
+          {aiMode ? '← Back to description' : '← Edit mapping'}
         </button>
         <button
           onClick={() => onCommit(projectMode === 'new' ? newProjectName.trim() : undefined)}

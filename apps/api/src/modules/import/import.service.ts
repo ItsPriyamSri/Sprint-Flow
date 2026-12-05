@@ -4,7 +4,8 @@ import { storage } from '../../lib/storage';
 import { assertWorkspaceMember } from '../../lib/rbac';
 import { assertCan } from '../../lib/permissions';
 import { parseWorkbook, reparse, type ParseResult, type SprintMeta } from './parser';
-import { NotFoundError, ForbiddenError, AppError } from '../../lib/errors';
+import { NotFoundError, ForbiddenError, AppError, ConflictError } from '../../lib/errors';
+import type { NormalizedRow } from './parser/normalize';
 
 // ─── Upload + Parse ──────────────────────────────────────────────────────────
 
@@ -91,6 +92,9 @@ export async function updateMapping(
   if (imp.status === 'COMMITTED' || imp.status === 'ROLLED_BACK') {
     throw new ForbiddenError('Cannot modify a committed or rolled-back import');
   }
+  if (importStats(imp).source === 'ai') {
+    throw new AppError('BAD_REQUEST', 'AI-generated imports have no column mapping', 400);
+  }
 
   let buffer: Buffer;
   try {
@@ -176,6 +180,32 @@ async function resolveImportProjectId(
 
 type ImportTx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
 
+/** Entities a commit created (not adopted). Rollback deletes the ones still unused. */
+export interface ImportCreated {
+  sprintIds: string[];
+  epicIds: string[];
+  userIds: string[];
+}
+
+type ImportStatsJson = Record<string, unknown> & {
+  source?: string;
+  projectId?: string;
+  sprintMeta?: Record<string, SprintMeta>;
+  created?: ImportCreated;
+};
+
+export function importStats(imp: { stats: Prisma.JsonValue }): ImportStatsJson {
+  const s = imp.stats;
+  return (s && typeof s === 'object' && !Array.isArray(s) ? s : {}) as ImportStatsJson;
+}
+
+interface SprintCtx {
+  aiImportId: string | null; // AI imports never adopt existing sprints
+  daysPerSprint: number;
+  basePosition: number;
+  created: string[];
+}
+
 async function resolveOrCreateSprintForImport(
   tx: ImportTx,
   workspaceId: string,
@@ -183,48 +213,137 @@ async function resolveOrCreateSprintForImport(
   sprintName: string,
   sprintCache: Map<string, string>,
   sprintMetaMap: Record<string, SprintMeta>,
+  ctx: SprintCtx,
 ): Promise<string> {
   // Normalize key so "Sprint 1" and "sprint 1" map to the same entry
   const cacheKey = sprintName.toLowerCase().trim();
   const cached = sprintCache.get(cacheKey);
   if (cached) return cached;
 
-  const existing = await tx.sprint.findFirst({
-    where: {
-      workspaceId,
-      projectId,
-      name: { equals: sprintName.trim(), mode: 'insensitive' },
-    },
-    orderBy: { createdAt: 'asc' },
-  });
+  if (!ctx.aiImportId) {
+    const existing = await tx.sprint.findFirst({
+      where: {
+        workspaceId,
+        projectId,
+        name: { equals: sprintName.trim(), mode: 'insensitive' },
+      },
+      orderBy: { createdAt: 'asc' },
+    });
+    if (existing) {
+      sprintCache.set(cacheKey, existing.id);
+      return existing.id;
+    }
+  }
 
-  if (existing) {
-    sprintCache.set(cacheKey, existing.id);
-    return existing.id;
+  // Deterministic id prevents duplicate creation on re-imports. A sprint with this id
+  // may exist under a different name (renamed since an earlier import): adopt it.
+  const sprintKey = ctx.aiImportId
+    ? `sprint-${ctx.aiImportId}-${sprintCache.size + 1}`
+    : `sprint-${projectId}-${cacheKey}`;
+  const byId = await tx.sprint.findUnique({ where: { id: sprintKey }, select: { id: true } });
+  if (byId) {
+    sprintCache.set(cacheKey, byId.id);
+    return byId.id;
   }
 
   const meta = sprintMetaMap[sprintName] ?? sprintMetaMap[cacheKey];
-
-  // Deterministic id prevents duplicate creation on concurrent re-imports
-  const sprintKey = `sprint-${projectId}-${cacheKey}`;
-  const sprint = await tx.sprint.upsert({
-    where: { id: sprintKey },
-    update: { projectId },
-    create: {
+  const sprint = await tx.sprint.create({
+    data: {
       id: sprintKey,
       workspaceId,
       projectId,
       name: sprintName.trim(),
       status: 'PLANNING',
-      days: 6,
-      position: sprintCache.size * 1000,
+      // AI sprints follow the project's sprint length and sort after existing ones;
+      // sheet imports keep their original defaults.
+      days: ctx.aiImportId ? ctx.daysPerSprint : 6,
+      position: (ctx.aiImportId ? ctx.basePosition : 0) + sprintCache.size * 1000,
       ...(meta?.goal ? { goal: meta.goal } : {}),
       ...(meta?.startDate ? { startDate: new Date(meta.startDate) } : {}),
       ...(meta?.endDate ? { endDate: new Date(meta.endDate) } : {}),
     },
   });
+  ctx.created.push(sprint.id);
   sprintCache.set(cacheKey, sprint.id);
   return sprint.id;
+}
+
+async function addProjectMember(tx: ImportTx, projectId: string, userId: string): Promise<string> {
+  const pm = await tx.projectMember.upsert({
+    where: { projectId_userId: { projectId, userId } },
+    update: {},
+    create: { projectId, userId, role: 'MEMBER', hoursPerDay: 6 },
+  });
+  return pm.id;
+}
+
+async function createNameStub(
+  tx: ImportTx,
+  workspaceId: string,
+  name: string,
+  createdUserIds: string[],
+): Promise<string> {
+  const stub = await tx.user.create({ data: { name, status: 'UNCLAIMED' } });
+  await tx.workspaceMember.create({ data: { userId: stub.id, workspaceId, role: 'VIEWER' } });
+  createdUserIds.push(stub.id);
+  return stub.id;
+}
+
+/**
+ * Returns the ProjectMember id that should own a task, creating membership (and a
+ * name stub) when needed. Never matches users outside this workspace.
+ */
+async function resolveOwnerMember(
+  tx: ImportTx,
+  norm: NormalizedRow,
+  ownerName: string,
+  workspaceId: string,
+  projectId: string,
+  createdUserIds: string[],
+  isAi: boolean,
+): Promise<string | null> {
+  // AI imports: owner was resolved at generate time; re-verify scope here.
+  if (norm.projectMemberId) {
+    const pm = await tx.projectMember.findFirst({
+      where: { id: norm.projectMemberId, projectId },
+      select: { id: true },
+    });
+    return pm?.id ?? null;
+  }
+  if (norm.userId) {
+    // Re-check at commit: account state may have changed since generate.
+    const wm = await tx.workspaceMember.findUnique({
+      where: { userId_workspaceId: { userId: norm.userId, workspaceId } },
+      select: { role: true, user: { select: { role: true, status: true, email: true, linkedToId: true } } },
+    });
+    const u = wm?.user;
+    const eligible =
+      !!u &&
+      u.role !== 'SUPER_ADMIN' &&
+      u.linkedToId === null &&
+      ((wm.role !== 'VIEWER' && (u.status === 'ACTIVE' || u.status === 'INVITED')) ||
+        (u.status === 'UNCLAIMED' && u.email === null));
+    return eligible ? addProjectMember(tx, projectId, norm.userId) : null;
+  }
+  if (norm.newMember) {
+    const userId = await createNameStub(tx, workspaceId, ownerName, createdUserIds);
+    return addProjectMember(tx, projectId, userId);
+  }
+  if (isAi) return null; // unresolved AI owner: never fall back to name matching
+
+  // Sheet imports: match by name within this workspace, else create a stub.
+  const existingUser = await tx.user.findFirst({
+    where: {
+      name: { equals: ownerName, mode: 'insensitive' },
+      status: { in: ['UNCLAIMED', 'ACTIVE', 'INVITED'] },
+      memberships: { some: { workspaceId } },
+    },
+    select: { id: true, role: true },
+  });
+  const userId = existingUser?.id ?? (await createNameStub(tx, workspaceId, ownerName, createdUserIds));
+  // Super admins are kept off project rosters
+  if (existingUser?.role === 'SUPER_ADMIN') return null;
+  return addProjectMember(tx, projectId, userId);
 }
 
 export async function commitImport(
@@ -239,6 +358,20 @@ export async function commitImport(
   }
   if (imp.status === 'ROLLED_BACK') {
     throw new ForbiddenError('Import has been rolled back — upload again to re-import');
+  }
+
+  const stats = importStats(imp);
+  const isAi = stats.source === 'ai';
+  if (isAi) {
+    // The plan (owners, sprint numbering, capacity) was built for one project only
+    if (opts.newProjectName || (opts.projectId && opts.projectId !== stats.projectId)) {
+      throw new AppError(
+        'BAD_REQUEST',
+        'An AI-generated plan can only be committed to the project it was generated for',
+        400,
+      );
+    }
+    opts = { ...opts, projectId: stats.projectId, newProjectName: undefined };
   }
 
   await assertWorkspaceMember(actorId, workspaceId, 'MEMBER');
@@ -261,14 +394,30 @@ export async function commitImport(
   const fallbackColId = board.columns[0]?.id ?? '';
 
   // Sprint metadata (goals + dates) extracted during parse and stored in imp.stats
-  const sprintMeta =
-    ((imp.stats as Record<string, unknown>)?.sprintMeta as Record<string, SprintMeta> | undefined) ?? {};
+  const sprintMeta = stats.sprintMeta ?? {};
+
+  const project = await prisma.project.findUniqueOrThrow({
+    where: { id: projectId },
+    select: { daysPerSprint: true, name: true },
+  });
+  const lastSprint = await prisma.sprint.findFirst({
+    where: { projectId },
+    orderBy: { position: 'desc' },
+    select: { position: true },
+  });
+
+  const created: ImportCreated = { sprintIds: [], epicIds: [], userIds: [] };
+  const sprintCtx: SprintCtx = {
+    aiImportId: isAi ? importId : null,
+    daysPerSprint: project.daysPerSprint,
+    basePosition: lastSprint ? lastSprint.position + 1000 : 0,
+    created: created.sprintIds,
+  };
 
   // Caches to avoid repeated lookups within a single commit
   const sprintCache = new Map<string, string>(); // name → id
   const epicCache = new Map<string, string>();
-  const stubUserCache = new Map<string, string>(); // owner name → user id (stubs only)
-  const projectMemberCache = new Map<string, string>(); // owner name → projectMember id
+  const ownerCache = new Map<string, string | null>(); // owner name → projectMember id
   const colPositions = new Map<string, number>(); // columnId → next position
 
   let committed = 0;
@@ -278,21 +427,15 @@ export async function commitImport(
   // Use a serialised loop (not Promise.all) to keep ordering stable and avoid race conditions
   await prisma.$transaction(
     async (tx) => {
+      // Claim the import first: a concurrent commit blocks on this row, then matches 0 rows.
+      const claimed = await tx.import.updateMany({
+        where: { id: importId, status: { notIn: ['COMMITTED', 'ROLLED_BACK'] } },
+        data: { status: 'COMMITTED' },
+      });
+      if (claimed.count === 0) throw new ConflictError('Import is already committed');
+
       for (const row of rows) {
-        const norm = row.normalized as unknown as {
-          externalId: string | null;
-          title: string | null;
-          sprintName: string | null;
-          epicName: string | null;
-          ownerName: string | null;
-          priority: string | null;
-          columnKey: string | null;
-          rawStatus: string | null;
-          notes: string | null;
-          hoursN: number | null;
-          hoursI: number | null;
-          hoursTotal: number | null;
-        };
+        const norm = row.normalized as unknown as NormalizedRow;
 
         if (!norm.title) { skipped++; continue; }
 
@@ -306,60 +449,52 @@ export async function commitImport(
             norm.sprintName,
             sprintCache,
             sprintMeta,
+            sprintCtx,
           );
         }
 
-        // Epic
+        // Epic — adopt by name; claim legacy workspace-scoped epics, never move one
+        // that belongs to another project.
         let epicId: string | null = null;
         if (opts.createEpics && norm.epicName) {
           if (!epicCache.has(norm.epicName)) {
-            const epic = await tx.epic.upsert({
-              where: { workspaceId_name: { workspaceId, name: norm.epicName } },
-              update: { projectId },
-              create: { workspaceId, projectId, name: norm.epicName },
+            // Name taken by another project's epic: use "<name> (<project>)" instead
+            let name = norm.epicName;
+            let existing = await tx.epic.findUnique({
+              where: { workspaceId_name: { workspaceId, name } },
+              select: { id: true, projectId: true },
             });
-            epicCache.set(norm.epicName, epic.id);
+            if (existing?.projectId && existing.projectId !== projectId) {
+              name = `${norm.epicName} (${project.name})`.slice(0, 200);
+              existing = await tx.epic.findUnique({
+                where: { workspaceId_name: { workspaceId, name } },
+                select: { id: true, projectId: true },
+              });
+            }
+            if (existing && (!existing.projectId || existing.projectId === projectId)) {
+              if (!existing.projectId) {
+                await tx.epic.update({ where: { id: existing.id }, data: { projectId } });
+              }
+              epicCache.set(norm.epicName, existing.id);
+            } else if (existing) {
+              epicCache.set(norm.epicName, ''); // both names taken elsewhere: no epic
+            } else {
+              const epic = await tx.epic.create({ data: { workspaceId, projectId, name } });
+              created.epicIds.push(epic.id);
+              epicCache.set(norm.epicName, epic.id);
+            }
           }
-          epicId = epicCache.get(norm.epicName) ?? null;
+          epicId = epicCache.get(norm.epicName) || null;
         }
 
-        // Owner: find-or-create an UNCLAIMED user stub, ensure a WorkspaceMember and
-        // a ProjectMember exist so that TaskAssignment (and thus the name on cards) works.
-        if (norm.ownerName) {
-          const cacheKey = norm.ownerName.toLowerCase().trim();
-          if (!stubUserCache.has(cacheKey)) {
-            const existingUser = await tx.user.findFirst({
-              where: { name: { equals: norm.ownerName, mode: 'insensitive' }, status: { in: ['UNCLAIMED', 'ACTIVE', 'INVITED'] } },
-            });
-            let userId: string;
-            if (existingUser) {
-              userId = existingUser.id;
-            } else {
-              const stub = await tx.user.create({
-                data: { name: norm.ownerName, status: 'UNCLAIMED' },
-              });
-              await tx.workspaceMember.upsert({
-                where: { userId_workspaceId: { userId: stub.id, workspaceId } },
-                update: {},
-                create: { userId: stub.id, workspaceId, role: 'VIEWER' },
-              });
-              userId = stub.id;
-            }
-            stubUserCache.set(cacheKey, userId);
-
-            // Upsert ProjectMember so TaskAssignment FK is satisfiable — skip admin users
-            if (!projectMemberCache.has(cacheKey)) {
-              const resolvedUser = await tx.user.findUnique({ where: { id: userId }, select: { role: true } });
-              if (resolvedUser?.role !== 'SUPER_ADMIN') {
-                const pm = await tx.projectMember.upsert({
-                  where: { projectId_userId: { projectId, userId } },
-                  update: {},
-                  create: { projectId, userId, role: 'MEMBER', hoursPerDay: 6 },
-                });
-                projectMemberCache.set(cacheKey, pm.id);
-              }
-            }
-          }
+        // Owner → ProjectMember, so TaskAssignment (and the name on cards) works
+        const ownerKey = norm.ownerName?.toLowerCase().trim() ?? '';
+        const isShared = !isAi && ownerKey === 'shared';
+        if (norm.ownerName && !isShared && !ownerCache.has(ownerKey)) {
+          ownerCache.set(
+            ownerKey,
+            await resolveOwnerMember(tx, norm, norm.ownerName, workspaceId, projectId, created.userIds, isAi),
+          );
         }
 
         // Determine target column
@@ -405,11 +540,8 @@ export async function commitImport(
 
         // ── TaskAssignment creation ─────────────────────────────────────────────
         // Create assignment for every task that has an owner — even with 0 hours —
-        // so the assignee name is visible on cards. ProjectMember records were
-        // already upserted above in the owner-stub block.
-        if (projectId && norm.ownerName) {
-          const isShared = norm.ownerName.toLowerCase().trim() === 'shared';
-
+        // so the assignee name is visible on cards.
+        if (norm.ownerName) {
           if (isShared) {
             // "Shared" → split hoursN and hoursI among the first two project members
             const projectMembers = await tx.projectMember.findMany({
@@ -431,9 +563,7 @@ export async function commitImport(
               }
             }
           } else {
-            // Single owner — projectMemberId already in cache from the stub-creation block above
-            const ownerKey = norm.ownerName.toLowerCase().trim();
-            const projectMemberId = projectMemberCache.get(ownerKey);
+            const projectMemberId = ownerCache.get(ownerKey);
             if (projectMemberId) {
               const totalHours = norm.hoursTotal ?? ((norm.hoursN ?? 0) + (norm.hoursI ?? 0));
               await tx.taskAssignment.upsert({
@@ -479,10 +609,10 @@ export async function commitImport(
         }
       }
 
-      // Update Import status
+      // Record what this commit created so rollback can remove it
       await tx.import.update({
         where: { id: importId },
-        data: { status: 'COMMITTED' },
+        data: { stats: { ...stats, created } as unknown as Prisma.InputJsonValue },
       });
 
       // Audit log
@@ -493,7 +623,13 @@ export async function commitImport(
           action: 'IMPORT_COMMITTED',
           entityType: 'import',
           entityId: importId,
-          diff: { committed, skipped } as Prisma.InputJsonValue,
+          diff: {
+            committed,
+            skipped,
+            createdSprints: created.sprintIds.length,
+            createdEpics: created.epicIds.length,
+            createdMembers: created.userIds.length,
+          } as Prisma.InputJsonValue,
         },
       });
     },
@@ -506,6 +642,7 @@ export async function commitImport(
     errors: rows.length - committed - skipped,
     boardId: board.id,
     projectId,
+    createdMembers: created.userIds.length,
   };
 }
 
@@ -524,7 +661,7 @@ export async function rollbackImport(importId: string, workspaceId: string, acto
   });
   await assertCan(actorId, 'import:write', {
     workspaceId,
-    projectId: rowWithTask?.createdTask?.projectId ?? null,
+    projectId: rowWithTask?.createdTask?.projectId ?? importStats(imp).projectId ?? null,
   });
 
   const linkedRows = await prisma.importRow.findMany({
@@ -532,8 +669,17 @@ export async function rollbackImport(importId: string, workspaceId: string, acto
     select: { createdTaskId: true },
   });
   const taskIds = linkedRows.map((r) => r.createdTaskId!);
+  // Imports committed before created-tracking existed have none: tasks only.
+  const created = importStats(imp).created;
+  const removed = { sprints: 0, epics: 0, members: 0 };
 
   await prisma.$transaction(async (tx) => {
+    const claimed = await tx.import.updateMany({
+      where: { id: importId, status: 'COMMITTED' },
+      data: { status: 'ROLLED_BACK' },
+    });
+    if (claimed.count === 0) throw new ConflictError('Import is already rolled back');
+
     if (taskIds.length) {
       // Unlink first to avoid FK issues
       await tx.importRow.updateMany({
@@ -543,7 +689,37 @@ export async function rollbackImport(importId: string, workspaceId: string, acto
       await tx.task.deleteMany({ where: { id: { in: taskIds } } });
     }
 
-    await tx.import.update({ where: { id: importId }, data: { status: 'ROLLED_BACK' } });
+    if (created) {
+      // Only what is still unused: users may have added tasks or logged actuals since.
+      removed.sprints = (
+        await tx.sprint.deleteMany({
+          where: { id: { in: created.sprintIds }, tasks: { none: {} }, memberActuals: { none: {} } },
+        })
+      ).count;
+      removed.epics = (
+        await tx.epic.deleteMany({ where: { id: { in: created.epicIds }, tasks: { none: {} } } })
+      ).count;
+      // Stubs the admin linked or that became real accounts are kept.
+      removed.members = (
+        await tx.user.deleteMany({
+          where: {
+            id: { in: created.userIds },
+            email: null,
+            status: 'UNCLAIMED',
+            linkedToId: null,
+            // Anything that restricts a user delete would abort the whole rollback
+            comments: { none: {} },
+            attachments: { none: {} },
+            activityLogs: { none: {} },
+            uploads: { none: {} },
+            memberships: { every: { workspaceId } },
+            projectMemberships: {
+              every: { assignments: { none: {} }, sprintActuals: { none: {} } },
+            },
+          },
+        })
+      ).count;
+    }
 
     await tx.activityLog.create({
       data: {
@@ -552,12 +728,22 @@ export async function rollbackImport(importId: string, workspaceId: string, acto
         action: 'IMPORT_ROLLED_BACK',
         entityType: 'import',
         entityId: importId,
-        diff: { deletedTasks: taskIds.length } as Prisma.InputJsonValue,
+        diff: {
+          deletedTasks: taskIds.length,
+          deletedSprints: removed.sprints,
+          deletedEpics: removed.epics,
+          deletedMembers: removed.members,
+        } as Prisma.InputJsonValue,
       },
     });
-  });
+  }, { timeout: 30000 });
 
-  return { deletedTasks: taskIds.length };
+  return {
+    deletedTasks: taskIds.length,
+    deletedSprints: removed.sprints,
+    deletedEpics: removed.epics,
+    deletedMembers: removed.members,
+  };
 }
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────

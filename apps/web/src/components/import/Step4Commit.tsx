@@ -6,10 +6,11 @@ import type { CommitResponse } from '@/lib/api/import';
 interface Props {
   result: CommitResponse;
   filename: string;
+  newMembers?: string[];
   onImportAnother: () => void;
 }
 
-export function Step4Commit({ result, filename, onImportAnother }: Props) {
+export function Step4Commit({ result, filename, newMembers = [], onImportAnother }: Props) {
   return (
     <div className="space-y-8 py-4 text-center">
       <div>
@@ -39,6 +40,18 @@ export function Step4Commit({ result, filename, onImportAnother }: Props) {
           <p className="mt-1 text-xs text-slate-500">Errors</p>
         </div>
       </div>
+
+      {newMembers.length > 0 && (
+        <div className="mx-auto max-w-md rounded-xl border border-indigo-200 bg-indigo-50/60 px-4 py-3 text-left text-sm text-indigo-900">
+          <p>
+            <span className="font-semibold">{newMembers.length} new {newMembers.length === 1 ? 'member' : 'members'}</span>{' '}
+            added as placeholders: {newMembers.join(', ')}.
+          </p>
+          <Link href="/settings/admin" className="mt-1 inline-block font-medium text-indigo-700 hover:underline">
+            Link their emails in Admin →
+          </Link>
+        </div>
+      )}
 
       <div className="flex flex-col gap-3">
         <Link
