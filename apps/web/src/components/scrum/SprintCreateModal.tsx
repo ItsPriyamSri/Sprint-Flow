@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createSprint } from '@/lib/api/sprints';
 import { Button } from '@sprintflow/ui';
-import { Spinner } from '@sprintflow/ui';
 import type { SprintDto } from '@sprintflow/shared';
 
 interface Props {
@@ -78,10 +77,10 @@ export function SprintCreateModal({ isOpen, onClose, workspaceId, projectId, onS
       />
 
       {/* Modal Content */}
-      <div className="relative w-full max-w-lg transform overflow-hidden rounded-2xl bg-white p-6 shadow-2xl transition-all duration-300 scale-100 border border-slate-100">
+      <div className="relative w-full max-w-lg transform overflow-hidden rounded-xl bg-white p-6 shadow-2xl transition-all duration-300 scale-100 border border-slate-100">
         <div className="flex items-center justify-between border-b border-slate-100 pb-4">
           <h3 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
-            <svg className="h-5 w-5 text-indigo-600 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="h-5 w-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             Create New Sprint
@@ -99,7 +98,7 @@ export function SprintCreateModal({ isOpen, onClose, workspaceId, projectId, onS
             </button>
             <button
               onClick={onClose}
-              className="rounded-full p-1 text-slate-400 hover:bg-slate-50 hover:text-slate-600 transition-colors"
+              className="rounded-full p-1 text-slate-500 hover:bg-slate-50 hover:text-slate-600 transition-colors"
             >
               <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -119,7 +118,7 @@ export function SprintCreateModal({ isOpen, onClose, workspaceId, projectId, onS
           )}
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
+            <label className="block text-xs font-medium text-slate-500 mb-1">
               Sprint Name *
             </label>
             <input
@@ -133,7 +132,7 @@ export function SprintCreateModal({ isOpen, onClose, workspaceId, projectId, onS
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
+            <label className="block text-xs font-medium text-slate-500 mb-1">
               Sprint Goal
             </label>
             <textarea
@@ -147,7 +146,7 @@ export function SprintCreateModal({ isOpen, onClose, workspaceId, projectId, onS
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
+              <label className="block text-xs font-medium text-slate-500 mb-1">
                 Start Date
               </label>
               <input
@@ -158,7 +157,7 @@ export function SprintCreateModal({ isOpen, onClose, workspaceId, projectId, onS
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
+              <label className="block text-xs font-medium text-slate-500 mb-1">
                 End Date
               </label>
               <input
@@ -171,7 +170,7 @@ export function SprintCreateModal({ isOpen, onClose, workspaceId, projectId, onS
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
+            <label className="block text-xs font-medium text-slate-500 mb-1">
               Working Days
             </label>
             <input
@@ -188,7 +187,7 @@ export function SprintCreateModal({ isOpen, onClose, workspaceId, projectId, onS
             <div className="flex items-center justify-between">
               <div className="pr-4">
                 <span className="text-sm font-medium text-slate-800 block">Release Milestone</span>
-                <span className="text-xs text-slate-400">Mark this sprint as carrying a customer release</span>
+                <span className="text-xs text-slate-500">Mark this sprint as carrying a customer release</span>
               </div>
               <label className="relative inline-flex items-center cursor-pointer select-none">
                 <input 
@@ -204,7 +203,7 @@ export function SprintCreateModal({ isOpen, onClose, workspaceId, projectId, onS
             {releaseMilestone && (
               <div className="mt-3 grid grid-cols-2 gap-4 animate-fadeIn">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                  <label className="block text-xs font-medium text-slate-500 mb-1">
                     Release Name
                   </label>
                   <input
@@ -216,7 +215,7 @@ export function SprintCreateModal({ isOpen, onClose, workspaceId, projectId, onS
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                  <label className="block text-xs font-medium text-slate-500 mb-1">
                     Release Date
                   </label>
                   <input
@@ -242,13 +241,11 @@ export function SprintCreateModal({ isOpen, onClose, workspaceId, projectId, onS
             <Button
               type="submit"
               disabled={loading || !name.trim()}
-              className="relative rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-sm font-medium text-white shadow-md shadow-indigo-200 hover:from-indigo-700 hover:to-violet-700 transition-all flex items-center justify-center min-w-[120px]"
+              loading={loading}
+              className="min-w-[120px]"
             >
               {loading ? (
-                <div className="flex items-center gap-1.5">
-                  <Spinner className="h-4 w-4 text-white" />
-                  Creating...
-                </div>
+                'Creating…'
               ) : (
                 'Create Sprint'
               )}

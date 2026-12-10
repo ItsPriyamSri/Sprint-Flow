@@ -1,5 +1,7 @@
 'use client';
 
+import { Button } from '@sprintflow/ui';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { useState, useRef, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '@/store/auth.store';
@@ -45,7 +47,7 @@ function LinkDropdown({
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex items-center gap-0.5 rounded-full border border-dashed border-slate-300 px-2 py-0.5 text-xs text-slate-400 hover:border-indigo-300 hover:text-indigo-500 transition-colors"
+        className="inline-flex items-center gap-0.5 rounded-full border border-dashed border-slate-300 px-2 py-0.5 text-xs text-slate-500 hover:border-indigo-300 hover:text-indigo-500 transition-colors"
       >
         + link name
       </button>
@@ -115,15 +117,15 @@ function MemberRow({
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-medium text-slate-900 text-sm break-all">{user.email ?? user.name}</span>
             {isTeamLead && (
-              <span className="rounded px-1.5 py-0.5 text-[10px] font-bold bg-violet-100 text-violet-700">
+              <span className="rounded px-1.5 py-0.5 text-[11px] font-bold bg-violet-100 text-violet-700">
                 {member.teamRole === 'OWNER' ? 'LEAD' : 'CO-LEAD'}
               </span>
             )}
             {isPending && (
-              <span className="rounded px-1.5 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-700">TEMP PW</span>
+              <span className="rounded px-1.5 py-0.5 text-[11px] font-bold bg-amber-100 text-amber-700">TEMP PW</span>
             )}
             {isDeactivated && (
-              <span className="rounded px-1.5 py-0.5 text-[10px] font-bold bg-rose-100 text-rose-700">DEACTIVATED</span>
+              <span className="rounded px-1.5 py-0.5 text-[11px] font-bold bg-rose-100 text-rose-700">DEACTIVATED</span>
             )}
           </div>
 
@@ -137,7 +139,7 @@ function MemberRow({
                 {n.name}
                 <button
                   onClick={() => onUnlink(user.id, n.id)}
-                  className="text-slate-300 hover:text-slate-500 transition-colors leading-none"
+                  className="text-slate-500 hover:text-slate-800 transition-colors leading-none"
                   title={`Unlink ${n.name}`}
                 >×</button>
               </span>
@@ -149,14 +151,14 @@ function MemberRow({
             />
           </div>
 
-          {feedback && <p className="mt-1 text-xs text-green-600">{feedback}</p>}
+          {feedback && <p className="mt-1 text-xs text-green-700">{feedback}</p>}
         </div>
 
         {/* Project role */}
         {activeProjectId && (
           <div className="hidden flex-shrink-0 sm:flex flex-col items-center gap-0.5 min-w-[56px]">
-            <span className="text-[10px] text-slate-400">Project</span>
-            <span className={`rounded px-2 py-0.5 text-[10px] font-bold ${isProjectLead ? 'bg-indigo-100 text-indigo-700' : pm ? 'bg-slate-100 text-slate-600' : 'text-slate-400'}`}>
+            <span className="text-[11px] text-slate-500">Project</span>
+            <span className={`rounded px-2 py-0.5 text-[11px] font-bold ${isProjectLead ? 'bg-indigo-100 text-indigo-700' : pm ? 'bg-slate-100 text-slate-600' : 'text-slate-500'}`}>
               {isProjectLead ? 'LEAD' : pm?.role ?? 'none'}
             </span>
           </div>
@@ -327,32 +329,30 @@ export default function TeamDashboardPage() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl p-6">
-      {/* Header */}
-      <div className="mb-5 flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold text-slate-900">Team Dashboard</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Manage members and roles for your team.
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+      <PageHeader
+        title="Team settings"
+        description={
+          <>
+            Members and roles for your team.
             {activeProject && (
-              <> Project role applies to <span className="font-medium text-slate-700">{activeProject.name}</span>.</>
+              <> Project roles apply to <span className="font-medium text-slate-700">{activeProject.name}</span>.</>
             )}
-          </p>
-        </div>
-        {(activeWorkspaceRole === 'OWNER' || isSuperAdmin) && (
-          <button
-            onClick={() => setEditMode((m) => !m)}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-50"
-          >
-            {editMode ? 'Cancel' : 'Edit Team'}
-          </button>
-        )}
-      </div>
-
+          </>
+        }
+        actions={
+          (activeWorkspaceRole === 'OWNER' || isSuperAdmin) && (
+            <Button variant="secondary" size="sm" onClick={() => setEditMode((m) => !m)}>
+              {editMode ? 'Cancel' : 'Edit team'}
+            </Button>
+          )
+        }
+      />
+      <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6">
       {/* Edit team name/description */}
       {editMode && (
         <div className="mb-5 rounded-xl border border-slate-200 bg-white p-4">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400">Edit Team</p>
+          <p className="mb-3 text-xs font-medium text-slate-500">Edit Team</p>
           <div className="flex flex-col gap-3">
             <input
               type="text"
@@ -381,14 +381,14 @@ export default function TeamDashboardPage() {
 
       {/* Members list */}
       {isLoading ? (
-        <div className="flex items-center gap-2 py-10 text-sm text-slate-400">
+        <div className="flex items-center gap-2 py-10 text-sm text-slate-500">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-indigo-400 border-t-transparent" />
           Loading team…
         </div>
       ) : (
         <div className="space-y-2">
           {members.length === 0 && (
-            <div className="rounded-xl border border-dashed border-slate-200 py-10 text-center text-sm text-slate-400">
+            <div className="rounded-xl border border-dashed border-slate-200 py-10 text-center text-sm text-slate-500">
               No members yet. Add one below.
             </div>
           )}
@@ -415,7 +415,7 @@ export default function TeamDashboardPage() {
 
       {/* Add member */}
       <div className="mt-6 rounded-xl border border-dashed border-slate-200 bg-white px-4 py-4">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400">
+        <p className="mb-3 text-xs font-medium text-slate-500">
           Add a @geti.education member
         </p>
         <form onSubmit={handleAddSubmit} className="flex gap-2">
@@ -434,7 +434,8 @@ export default function TeamDashboardPage() {
             {addMut.isPending ? 'Adding…' : 'Add'}
           </button>
         </form>
-        {addError && <p className="mt-2 text-xs text-rose-600">{addError}</p>}
+        {addError && <p className="mt-2 text-xs text-red-700" role="alert">{addError}</p>}
+      </div>
       </div>
     </div>
   );

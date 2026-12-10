@@ -12,8 +12,8 @@ interface SectionHeaderProps {
 
 const iconToneStyles: Record<IconTone, string> = {
   indigo: 'bg-indigo-50 text-indigo-600',
-  emerald: 'bg-emerald-50 text-emerald-600',
-  amber: 'bg-amber-50 text-amber-600',
+  emerald: 'bg-emerald-50 text-emerald-700',
+  amber: 'bg-amber-50 text-amber-700',
   rose: 'bg-rose-50 text-rose-600',
   slate: 'bg-slate-50 text-slate-500',
 };
@@ -33,7 +33,7 @@ export function SectionHeader({ icon, iconTone = 'indigo', title, meta, action }
       </h2>
       {(meta != null || action != null) && (
         <div className="flex items-center gap-3">
-          {meta != null && <span className="text-sm font-medium text-slate-400">{meta}</span>}
+          {meta != null && <span className="text-sm font-medium text-slate-500">{meta}</span>}
           {action}
         </div>
       )}

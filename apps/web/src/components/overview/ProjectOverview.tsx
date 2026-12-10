@@ -10,6 +10,7 @@ import { MetricCard } from '@/components/ui/MetricCard';
 import type { MetricTone } from '@/components/ui/MetricCard';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { StatusBadge } from '@/components/ui/StatusBadge';
+import { PageHeader } from '@/components/ui/PageHeader';
 import {
   BarChartIcon,
   ShieldIcon,
@@ -44,19 +45,19 @@ function CapacityBar({ planned, budget }: { planned: number; budget: number }) {
   return (
     <div className="mt-1.5">
       <ProgressBar value={Math.min(100, used)} tone={tone} />
-      <p className="mt-1 text-[10px] text-slate-500">
+      <p className="mt-1 text-[11px] text-slate-500">
         {planned}h used · {Math.max(0, budget - planned)}h buffer · {budget}h budget
       </p>
     </div>
   );
 }
 
-const pillBase = 'inline-flex items-center rounded-md border-l-2 px-2 py-0.5 text-[10px] font-semibold';
+const pillBase = 'inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium';
 const pillTones = {
-  emerald: 'border-l-emerald-500 bg-emerald-50 text-emerald-700',
-  rose: 'border-l-rose-500 bg-rose-50 text-rose-700',
-  amber: 'border-l-amber-400 bg-amber-50 text-amber-700',
-  slate: 'border-l-slate-300 bg-slate-50 text-slate-500',
+  emerald: 'bg-emerald-50 text-emerald-700',
+  rose: 'bg-rose-50 text-rose-700',
+  amber: 'bg-amber-50 text-amber-700',
+  slate: 'bg-slate-50 text-slate-500',
 } as const;
 
 function EstimationPerformance({ sh }: { sh: SprintHealthDto }) {
@@ -73,12 +74,12 @@ function EstimationPerformance({ sh }: { sh: SprintHealthDto }) {
 
   return (
     <div className="mt-4 border-t border-slate-50 pt-3">
-      <span className="mb-2 block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+      <span className="mb-2 block text-xs font-medium text-slate-500">
         Estimation Performance
       </span>
 
       {!hasActuals ? (
-        <p className="text-[10px] italic text-slate-400">
+        <p className="text-[11px] italic text-slate-500">
           {sh.actualsExpectedCount > 0
             ? `No actuals logged yet — ${sh.actualsExpectedCount} assignment${sh.actualsExpectedCount > 1 ? 's' : ''} pending`
             : 'No completed assignments to track'}
@@ -86,14 +87,14 @@ function EstimationPerformance({ sh }: { sh: SprintHealthDto }) {
       ) : (
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] text-slate-500">Actual / Planned</span>
-            <span className="text-[10px] font-semibold text-slate-700">
+            <span className="text-[11px] text-slate-500">Actual / Planned</span>
+            <span className="text-[11px] font-semibold text-slate-700">
               {sh.actualHours}h / {sh.plannedHoursLogged}h
             </span>
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="text-[10px] text-slate-500">Variance</span>
+            <span className="text-[11px] text-slate-500">Variance</span>
             <span className={`${pillBase} ${pillTones[variancePillTone]}`}>
               {sh.varianceHours != null
                 ? `${varianceSign}${sh.varianceHours.toFixed(1)}h (${varianceSign}${sh.variancePct?.toFixed(1)}%)`
@@ -102,14 +103,14 @@ function EstimationPerformance({ sh }: { sh: SprintHealthDto }) {
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="text-[10px] text-slate-500">Efficiency</span>
+            <span className="text-[11px] text-slate-500">Efficiency</span>
             <span className={`${pillBase} ${pillTones[effPillTone]}`}>
               {sh.efficiencyPct != null ? `${Math.round(sh.efficiencyPct)}%` : '—'}
             </span>
           </div>
 
           {notLogged > 0 && (
-            <div className="mt-1 rounded border border-amber-100 bg-amber-50 px-2 py-1 text-[9px] font-medium text-amber-700">
+            <div className="mt-1 rounded border border-amber-100 bg-amber-50 px-2 py-1 text-[11px] font-medium text-amber-700">
               {notLogged} assignment{notLogged > 1 ? 's' : ''} not yet logged
             </div>
           )}
@@ -132,25 +133,24 @@ function SprintCard({
   const completionPct = pct(sh.completedTasks, sh.totalTasks);
 
   const statusCardClass = {
-    ACTIVE: 'ring-1 ring-indigo-200 bg-gradient-to-br from-indigo-50/10 to-white shadow-md shadow-indigo-50/40',
-    PLANNING: 'border-l-[3px] border-l-amber-400',
-    COMPLETED: 'bg-slate-50/30 opacity-90',
+    ACTIVE: 'border-indigo-300 bg-white ring-1 ring-indigo-100',
+    PLANNING: 'border-slate-200 bg-white',
+    COMPLETED: 'border-slate-200 bg-white',
   }[sh.sprint.status] ?? '';
 
   return (
     <div
-      className={`relative flex h-full flex-col justify-between rounded-xl border border-slate-200 p-5 transition-all duration-200 ease-out group
-        motion-safe:hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(15,23,42,0.06)] hover:border-indigo-200
+      className={`relative flex h-full flex-col justify-between rounded-xl border p-5 transition-colors group hover:border-slate-300
         ${statusCardClass}`}
     >
       <div>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <h3 className="truncate text-base font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">
+            <h3 className="truncate text-base font-bold text-slate-900 ">
               {sh.sprint.name}
             </h3>
             {sh.sprint.goal && (
-              <p className="mt-1 truncate text-xs text-slate-400" title={sh.sprint.goal}>
+              <p className="mt-1 truncate text-xs text-slate-500" title={sh.sprint.goal}>
                 {sh.sprint.goal}
               </p>
             )}
@@ -161,6 +161,7 @@ function SprintCard({
               <button
                 type="button"
                 title={`Delete ${sh.sprint.name}`}
+                aria-label={`Delete ${sh.sprint.name}`}
                 onClick={() => {
                   void confirmDeleteSprint({
                     sprintId: sh.sprint.id,
@@ -170,14 +171,14 @@ function SprintCard({
                     queryClient,
                   });
                 }}
-                className="rounded p-1 text-slate-300 opacity-0 hover:bg-rose-50 hover:text-rose-600 group-hover:opacity-100 transition-all
+                className="rounded p-1 text-slate-400 opacity-0 hover:bg-rose-50 hover:text-rose-600 group-hover:opacity-100 focus-visible:opacity-100 transition-all
                   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-1"
               >
                 <TrashIcon className="h-3.5 w-3.5" />
               </button>
             </div>
             {sh.sprint.releaseMilestone && (
-              <span className="flex items-center gap-1 rounded-md border border-indigo-100 bg-indigo-50 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-indigo-600">
+              <span className="flex items-center gap-1 rounded-md border border-indigo-100 bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-indigo-600">
                 <RocketIcon className="h-2.5 w-2.5" />
                 {sh.sprint.releaseLabel ?? 'Release'}
               </span>
@@ -186,19 +187,19 @@ function SprintCard({
         </div>
 
         {sh.blockedTasks > 0 && (
-          <div className="mt-3 flex items-center gap-1.5 rounded-lg border border-red-100 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 motion-safe:animate-pulse">
+          <div className="mt-3 flex items-center gap-1.5 rounded-lg border border-red-100 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700">
             <AlertTriangleIcon className="h-3.5 w-3.5 flex-shrink-0" />
             <span>{sh.blockedTasks} blocked task{sh.blockedTasks > 1 ? 's' : ''} requiring attention</span>
           </div>
         )}
 
         <div className="mt-4 border-t border-slate-50 pt-3">
-          <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">Capacity Allocation</span>
+          <span className="mb-1 block text-xs font-medium text-slate-500">Capacity Allocation</span>
           <CapacityBar planned={sh.plannedHours} budget={sh.budgetHours} />
         </div>
 
         <div className="mt-4 border-t border-slate-50 pt-3">
-          <div className="mb-1 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="mb-1 flex items-center justify-between text-xs font-medium text-slate-500">
             <span>Sprint Completion</span>
             <span className="normal-case text-slate-600">
               {sh.completedTasks}/{sh.totalTasks} tasks ({completionPct}%)
@@ -208,17 +209,17 @@ function SprintCard({
         </div>
 
         <div className="mt-4 flex flex-wrap gap-1.5 border-t border-slate-50 pt-3">
-          <span className="rounded border border-slate-100 bg-slate-50 px-2 py-1 text-[10px] font-semibold text-slate-500">
+          <span className="rounded border border-slate-100 bg-slate-50 px-2 py-1 text-[11px] font-semibold text-slate-500">
             Todo: {sh.todoTasks}
           </span>
-          <span className="rounded border border-amber-100 bg-amber-50 px-2 py-1 text-[10px] font-semibold text-amber-700">
+          <span className="rounded border border-amber-100 bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-700">
             In Progress: {sh.inProgressTasks}
           </span>
-          <span className="rounded border border-emerald-100 bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700">
+          <span className="rounded border border-emerald-100 bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700">
             Done: {sh.completedTasks}
           </span>
           {sh.blockedTasks > 0 && (
-            <span className="rounded border border-red-100 bg-red-50 px-2 py-1 text-[10px] font-bold text-red-700">
+            <span className="rounded border border-red-100 bg-red-50 px-2 py-1 text-[11px] font-bold text-red-700">
               Blocked: {sh.blockedTasks}
             </span>
           )}
@@ -307,23 +308,20 @@ export function ProjectOverview({ data }: Props) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-      <div className="border-b border-slate-200 bg-white px-6 py-4">
-        <div className="mb-1 flex items-center gap-2">
-          <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
-            Project Overview
-          </span>
-          {isActiveSprint && (
-            <span className="flex items-center gap-1.5 rounded-full border border-indigo-100 bg-indigo-50 px-2 py-0.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-indigo-500 motion-safe:animate-pulse" />
-              <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600">Live</span>
+      <PageHeader
+        title={project.name}
+        description={project.description}
+        meta={
+          isActiveSprint && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden />
+              {currentSprint?.sprint.name} in progress
             </span>
-          )}
-        </div>
-        <h1 className="text-xl font-bold text-slate-900">{project.name}</h1>
-        {project.description && <p className="mt-0.5 text-sm text-slate-500">{project.description}</p>}
-      </div>
+          )
+        }
+      />
 
-      <div className="flex-1 space-y-8 px-6 py-6">
+      <div className="flex-1 space-y-8 px-4 py-6 sm:px-6">
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
           <MetricCard
             label="Planned vs Budget"
@@ -395,9 +393,9 @@ export function ProjectOverview({ data }: Props) {
               />
             ))}
             {allSprints.length === 0 && (
-              <div className="col-span-full rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 p-8 text-center">
+              <div className="col-span-full rounded-xl border border-dashed border-slate-200 bg-slate-50/50 p-8 text-center">
                 <p className="text-sm font-medium text-slate-500">No active or planned sprints found.</p>
-                <p className="mt-1 text-xs text-slate-400">Get started by creating your first sprint for this project.</p>
+                <p className="mt-1 text-xs text-slate-500">Get started by creating your first sprint for this project.</p>
                 <button
                   onClick={() => setCreateModalOpen(true)}
                   className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-white px-4 py-2 text-xs font-semibold text-indigo-700
@@ -420,7 +418,7 @@ export function ProjectOverview({ data }: Props) {
             </h2>
             <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
               <table className="w-full text-sm">
-                <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-400">
+                <thead className="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
                   <tr>
                     <th className="px-4 py-2.5 text-left">Member</th>
                     <th className="px-4 py-2.5 text-right">Committed</th>
@@ -434,7 +432,7 @@ export function ProjectOverview({ data }: Props) {
                     <tr key={mw.member.id} className="hover:bg-slate-50/50">
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
-                          <div className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-indigo-100 text-[9px] font-bold text-indigo-700">
+                          <div className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-indigo-100 text-[11px] font-bold text-indigo-700">
                             {mw.member.name.slice(0, 2).toUpperCase()}
                           </div>
                           <span className="font-medium text-slate-800">{mw.member.name}</span>
@@ -443,7 +441,7 @@ export function ProjectOverview({ data }: Props) {
                       <td className="px-4 py-3 text-right font-mono text-slate-700">
                         {mw.committedHours}h
                       </td>
-                      <td className="px-4 py-3 text-right font-mono text-slate-400">
+                      <td className="px-4 py-3 text-right font-mono text-slate-500">
                         {mw.weeklyCapacity}h
                       </td>
                       <td className="px-4 py-3 text-right">
@@ -452,16 +450,16 @@ export function ProjectOverview({ data }: Props) {
                             {mw.p0Count}
                           </span>
                         ) : (
-                          <span className="text-slate-300">—</span>
+                          <span className="text-slate-400">—</span>
                         )}
                       </td>
                       <td className="px-4 py-3 text-center">
                         {mw.overloaded ? (
-                          <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-600 motion-safe:animate-pulse">
+                          <span className="rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-bold text-red-600">
                             OVERLOADED
                           </span>
                         ) : (
-                          <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-600">
+                          <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
                             OK
                           </span>
                         )}

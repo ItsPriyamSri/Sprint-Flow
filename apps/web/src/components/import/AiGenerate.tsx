@@ -131,7 +131,7 @@ export function AiGenerate({
           {file ? (
             <>
               <span className="truncate text-sm font-medium text-slate-700">{file.name}</span>
-              <span className="text-xs text-slate-400">{(file.size / 1024).toFixed(0)} KB</span>
+              <span className="text-xs text-slate-500">{(file.size / 1024).toFixed(0)} KB</span>
               <button
                 type="button"
                 disabled={loading}
@@ -150,7 +150,7 @@ export function AiGenerate({
               >
                 Choose file
               </button>
-              <span className="text-xs text-slate-400">PDF, Markdown or text, up to {MAX_FILE_MB} MB (optional)</span>
+              <span className="text-xs text-slate-500">PDF, Markdown or text, up to {MAX_FILE_MB} MB (optional)</span>
             </>
           )}
           <input
@@ -198,7 +198,7 @@ export function AiGenerate({
           }
           className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:bg-slate-50"
         />
-        <div className="mt-1 flex justify-between text-xs text-slate-400">
+        <div className="mt-1 flex justify-between text-xs text-slate-500">
           <span>
             {micSupported
               ? 'Dictation uses your browser’s speech service. Check the text before generating.'
@@ -211,7 +211,7 @@ export function AiGenerate({
 
       {/* Team the AI already knows about */}
       <div className="rounded-lg bg-slate-50 px-4 py-3">
-        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <p className="text-xs font-medium text-slate-500">
           {project ? `Team on ${project.name}` : 'No project selected'}
         </p>
         {members.length > 0 ? (
@@ -223,7 +223,7 @@ export function AiGenerate({
             {!project ? 'Select a project first.' : teamError ? "Couldn't load the team; you may not have access to this project." : 'Nobody yet.'}
           </p>
         )}
-        <p className="mt-1 text-xs text-slate-400">
+        <p className="mt-1 text-xs text-slate-500">
           The AI already knows these people. Only mention people who aren&apos;t listed; they&apos;ll be added as
           placeholders you can link to accounts later in Admin.
         </p>
@@ -247,7 +247,7 @@ export function AiGenerate({
         )}
       </button>
       {!file && context.trim().length < 20 && (
-        <p className="-mt-3 text-center text-xs text-slate-400">Attach a spec or describe the work to continue.</p>
+        <p className="-mt-3 text-center text-xs text-slate-500">Attach a spec or describe the work to continue.</p>
       )}
     </div>
   );

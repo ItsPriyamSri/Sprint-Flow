@@ -185,12 +185,12 @@ export function ImportWizard() {
                     ? 'bg-indigo-600 text-white'
                     : step === s.n
                     ? 'border-2 border-indigo-600 text-indigo-600'
-                    : 'bg-slate-100 text-slate-400'
+                    : 'bg-slate-100 text-slate-500'
                 }`}
               >
                 {step > s.n ? '✓' : s.n}
               </div>
-              <span className={`mt-1 text-xs ${step === s.n ? 'font-medium text-indigo-600' : 'text-slate-400'}`}>
+              <span className={`mt-1 text-xs ${step === s.n ? 'font-medium text-indigo-600' : 'text-slate-500'}`}>
                 {s.label}
               </span>
             </div>

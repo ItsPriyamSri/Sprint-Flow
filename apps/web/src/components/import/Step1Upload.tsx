@@ -43,7 +43,7 @@ export function Step1Upload({ onUploaded, loading, error }: Props) {
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
       >
-        <svg className="mb-4 h-12 w-12 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 48 48">
+        <svg className="mb-4 h-12 w-12 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 48 48">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
             d="M28 8H12a4 4 0 00-4 4v24a4 4 0 004 4h24a4 4 0 004-4V20M28 8l12 12M28 8v12h12M20 28l4-4m0 0l4 4m-4-4v12" />
         </svg>
@@ -51,7 +51,7 @@ export function Step1Upload({ onUploaded, loading, error }: Props) {
         {selectedFile ? (
           <div className="text-center">
             <p className="font-medium text-slate-700">{selectedFile.name}</p>
-            <p className="text-sm text-slate-400">{(selectedFile.size / 1024).toFixed(0)} KB</p>
+            <p className="text-sm text-slate-500">{(selectedFile.size / 1024).toFixed(0)} KB</p>
             {loading ? (
               <div className="mt-3 flex items-center justify-center gap-2 text-sm text-indigo-600">
                 <div className="h-4 w-4 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent" />
@@ -78,7 +78,7 @@ export function Step1Upload({ onUploaded, loading, error }: Props) {
               </button>{' '}
               or drag and drop
             </p>
-            <p className="mt-1 text-xs text-slate-400">.xlsx or .xls — up to 20 MB</p>
+            <p className="mt-1 text-xs text-slate-500">.xlsx or .xls — up to 20 MB</p>
           </>
         )}
 

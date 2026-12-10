@@ -68,25 +68,25 @@ export function OwnerView({ board }: Props) {
                       {task.title}
                     </p>
                     {task.priority && (
-                      <span className={`flex-shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium ${PRIORITY_COLORS[task.priority]}`}>
+                      <span className={`flex-shrink-0 rounded px-1.5 py-0.5 text-[11px] font-medium ${PRIORITY_COLORS[task.priority]}`}>
                         {task.priority}
                       </span>
                     )}
                   </div>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {task.externalId && (
-                      <span className="font-mono text-[10px] text-slate-400">#{task.externalId}</span>
+                      <span className="font-mono text-[11px] text-slate-500">#{task.externalId}</span>
                     )}
-                    <span className="rounded bg-slate-50 px-1.5 py-0.5 text-[10px] text-slate-500">
+                    <span className="rounded bg-slate-50 px-1.5 py-0.5 text-[11px] text-slate-500">
                       {columnLabelForTask(board, task)}
                     </span>
                     {task.sprintName && (
-                      <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] text-indigo-600">
+                      <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[11px] text-indigo-600">
                         {task.sprintName}
                       </span>
                     )}
                     {task.epicName && (
-                      <span className="rounded bg-purple-50 px-1.5 py-0.5 text-[10px] text-purple-600">
+                      <span className="rounded bg-purple-50 px-1.5 py-0.5 text-[11px] text-purple-600">
                         {task.epicName}
                       </span>
                     )}
@@ -103,7 +103,7 @@ export function OwnerView({ board }: Props) {
 
 function EmptyState() {
   return (
-    <div className="flex h-64 items-center justify-center text-slate-400">
+    <div className="flex h-64 items-center justify-center text-slate-500">
       No tasks match the current filters.
     </div>
   );

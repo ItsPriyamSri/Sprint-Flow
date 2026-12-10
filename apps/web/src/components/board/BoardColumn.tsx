@@ -66,7 +66,7 @@ export function BoardColumn({ column, boardId, workspaceId, canDelete, onTaskCli
         className="group/header flex cursor-grab items-center gap-2 rounded-t-xl border-b border-slate-200 bg-white px-3 py-2.5 active:cursor-grabbing"
         title="Drag to reorder column"
       >
-        <svg className="h-3.5 w-3.5 flex-shrink-0 text-slate-300" fill="currentColor" viewBox="0 0 16 16" aria-hidden>
+        <svg className="h-3.5 w-3.5 flex-shrink-0 text-slate-400" fill="currentColor" viewBox="0 0 16 16" aria-hidden>
           <circle cx="5" cy="4" r="1.3"/><circle cx="11" cy="4" r="1.3"/>
           <circle cx="5" cy="8" r="1.3"/><circle cx="11" cy="8" r="1.3"/>
           <circle cx="5" cy="12" r="1.3"/><circle cx="11" cy="12" r="1.3"/>
@@ -84,7 +84,7 @@ export function BoardColumn({ column, boardId, workspaceId, canDelete, onTaskCli
               e.stopPropagation();
               onDeleteColumn(column.id);
             }}
-            className="rounded p-1 text-slate-300 opacity-0 transition hover:bg-red-50 hover:text-red-500 group-hover/header:opacity-100"
+            className="rounded p-1 text-slate-400 opacity-0 transition hover:bg-red-50 hover:text-red-500 group-hover/header:opacity-100 focus-visible:opacity-100"
             title={`Delete ${column.name}`}
             aria-label={`Delete column ${column.name}`}
           >

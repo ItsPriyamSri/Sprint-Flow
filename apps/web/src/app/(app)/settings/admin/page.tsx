@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/ui/PageHeader';
 import { useState, useRef, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { usePermissions } from '@/hooks/usePermissions';
@@ -47,7 +48,7 @@ function LinkDropdown({
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex items-center gap-0.5 rounded-full border border-dashed border-slate-300 px-2 py-0.5 text-xs text-slate-400 hover:border-indigo-300 hover:text-indigo-500 transition-colors"
+        className="inline-flex items-center gap-0.5 rounded-full border border-dashed border-slate-300 px-2 py-0.5 text-xs text-slate-500 hover:border-indigo-300 hover:text-indigo-500 transition-colors"
       >
         + name
       </button>
@@ -108,13 +109,13 @@ function UserRow({
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-medium text-slate-900 text-sm break-all">{user.email}</span>
             {isSa && (
-              <span className="rounded px-1.5 py-0.5 text-[10px] font-bold bg-purple-100 text-purple-700">SUPER ADMIN</span>
+              <span className="rounded px-1.5 py-0.5 text-[11px] font-bold bg-purple-100 text-purple-700">SUPER ADMIN</span>
             )}
             {isPending && (
-              <span className="rounded px-1.5 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-700">TEMP PW</span>
+              <span className="rounded px-1.5 py-0.5 text-[11px] font-bold bg-amber-100 text-amber-700">TEMP PW</span>
             )}
             {isDeactivated && (
-              <span className="rounded px-1.5 py-0.5 text-[10px] font-bold bg-rose-100 text-rose-700">DEACTIVATED</span>
+              <span className="rounded px-1.5 py-0.5 text-[11px] font-bold bg-rose-100 text-rose-700">DEACTIVATED</span>
             )}
           </div>
 
@@ -128,7 +129,7 @@ function UserRow({
                   {n.name}
                   <button
                     onClick={() => onUnlink(user.id, n.id)}
-                    className="text-slate-300 hover:text-slate-500 transition-colors leading-none"
+                    className="text-slate-500 hover:text-slate-800 transition-colors leading-none"
                     title={`Unlink ${n.name}`}
                   >×</button>
                 </span>
@@ -141,13 +142,13 @@ function UserRow({
             </div>
           )}
 
-          {feedback && <p className="mt-1 text-xs text-green-600">{feedback}</p>}
+          {feedback && <p className="mt-1 text-xs text-green-700">{feedback}</p>}
         </div>
 
         {!isSa && (
           <div className="hidden flex-shrink-0 sm:flex flex-col items-center gap-0.5 min-w-[56px]">
-            <span className="text-[10px] text-slate-400">Project Role</span>
-            <span className={`rounded px-2 py-0.5 text-[10px] font-bold ${isLead ? 'bg-indigo-100 text-indigo-700' : pm ? 'bg-slate-100 text-slate-600' : 'text-slate-400'}`}>
+            <span className="text-[11px] text-slate-500">Project Role</span>
+            <span className={`rounded px-2 py-0.5 text-[11px] font-bold ${isLead ? 'bg-indigo-100 text-indigo-700' : pm ? 'bg-slate-100 text-slate-600' : 'text-slate-500'}`}>
               {isLead ? 'LEAD' : pm?.role ?? 'none'}
             </span>
           </div>
@@ -219,7 +220,7 @@ function CreateTeamPanel({ onCreated }: { onCreated: () => void }) {
 
   return (
     <div className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-4">
-      <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-indigo-500">New Team</p>
+      <p className="mb-3 text-xs font-medium text-indigo-500">New Team</p>
       <div className="flex flex-col gap-2.5">
         <input
           type="text"
@@ -379,19 +380,18 @@ export default function AdminSettingsPage() {
   const selectedTeam = teams?.find((t) => t.id === selectedTeamId);
 
   return (
-    <div className="mx-auto max-w-3xl p-6">
-      {/* Header */}
-      <div className="mb-5 flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold text-slate-900">Admin Console</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            {activeProject
-              ? <>Lead role applies to <span className="font-medium text-slate-700">{activeProject.name}</span>.</>
-              : 'Select a project in the sidebar to manage Lead roles.'}
-          </p>
-        </div>
-      </div>
-
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+      <PageHeader
+        title="Admin console"
+        description={
+          activeProject ? (
+            <>Lead roles apply to <span className="font-medium text-slate-700">{activeProject.name}</span>.</>
+          ) : (
+            'Pick a project in the sidebar to manage Lead roles.'
+          )
+        }
+      />
+      <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6">
       {/* Team selector + Create Team */}
       <div className="mb-5 flex flex-wrap items-center gap-2">
         {(teams ?? []).map((t) => (
@@ -405,7 +405,7 @@ export default function AdminSettingsPage() {
             }`}
           >
             {t.name}
-            <span className={`ml-1.5 text-xs ${t.id === selectedTeamId ? 'text-violet-200' : 'text-slate-400'}`}>
+            <span className={`ml-1.5 text-xs ${t.id === selectedTeamId ? 'text-violet-200' : 'text-slate-500'}`}>
               {t.memberCount}
             </span>
           </button>
@@ -419,7 +419,7 @@ export default function AdminSettingsPage() {
       </div>
 
       {selectedTeam && (
-        <p className="mb-3 text-xs text-slate-400">
+        <p className="mb-3 text-xs text-slate-500">
           Showing members of <span className="font-medium text-slate-600">{selectedTeam.name}</span>
           {selectedTeam.leads.length > 0 && (
             <> — lead: {selectedTeam.leads.map((l) => l.email ?? l.name).join(', ')}</>
@@ -429,7 +429,7 @@ export default function AdminSettingsPage() {
 
       {/* Search */}
       <div className="mb-3 relative">
-        <svg className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
         </svg>
         <input
@@ -443,14 +443,14 @@ export default function AdminSettingsPage() {
 
       {/* User list */}
       {isLoading ? (
-        <div className="flex items-center gap-2 py-10 text-sm text-slate-400">
+        <div className="flex items-center gap-2 py-10 text-sm text-slate-500">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-indigo-400 border-t-transparent" />
           Loading users...
         </div>
       ) : (
         <div className="space-y-2">
           {filtered.length === 0 && (
-            <div className="rounded-xl border border-dashed border-slate-200 py-10 text-center text-sm text-slate-400">
+            <div className="rounded-xl border border-dashed border-slate-200 py-10 text-center text-sm text-slate-500">
               {search ? 'No users match that email.' : 'No users in this team yet.'}
             </div>
           )}
@@ -473,7 +473,7 @@ export default function AdminSettingsPage() {
 
       {/* Add email */}
       <div className="mt-6 rounded-xl border border-dashed border-slate-200 bg-white px-4 py-4">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400">
+        <p className="mb-3 text-xs font-medium text-slate-500">
           Add a @geti.education member to {selectedTeam?.name ?? 'selected team'}
         </p>
         <form onSubmit={handleAddSubmit} className="flex gap-2">
@@ -492,7 +492,8 @@ export default function AdminSettingsPage() {
             {addMut.isPending ? 'Adding…' : 'Add'}
           </button>
         </form>
-        {addError && <p className="mt-2 text-xs text-rose-600">{addError}</p>}
+        {addError && <p className="mt-2 text-xs text-red-700" role="alert">{addError}</p>}
+      </div>
       </div>
     </div>
   );

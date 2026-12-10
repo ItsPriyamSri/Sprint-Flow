@@ -47,7 +47,7 @@ export function BacklogView({ board }: Props) {
   };
 
   const SortIcon = ({ col }: { col: SortKey }) => {
-    if (sortKey !== col) return <span className="ml-1 text-slate-300">↕</span>;
+    if (sortKey !== col) return <span className="ml-1 text-slate-400">↕</span>;
     return <span className="ml-1 text-indigo-500">{sortDir === 'asc' ? '↑' : '↓'}</span>;
   };
 
@@ -64,7 +64,7 @@ export function BacklogView({ board }: Props) {
 
   if (rows.length === 0) {
     return (
-      <div className="flex h-64 items-center justify-center text-slate-400">
+      <div className="flex h-64 items-center justify-center text-slate-500">
         No tasks match the current filters.
       </div>
     );
@@ -72,12 +72,12 @@ export function BacklogView({ board }: Props) {
 
   return (
     <div className="px-6 py-4">
-      <p className="mb-3 text-xs text-slate-400">{rows.length} task{rows.length !== 1 ? 's' : ''} · click a row to open details</p>
+      <p className="mb-3 text-xs text-slate-500">{rows.length} task{rows.length !== 1 ? 's' : ''} · click a row to open details</p>
       <div className="overflow-hidden rounded-xl border border-slate-200">
         <table className="w-full text-sm">
           <thead className="bg-slate-50">
             <tr>
-              <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-slate-400">#</th>
+              <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-slate-500">#</th>
               <th scope="col" className="w-full px-3 py-3 text-left text-xs font-medium text-slate-500">Title</th>
               {th('Priority', 'priority')}
               {th('Sprint',   'sprint')}
@@ -93,7 +93,7 @@ export function BacklogView({ board }: Props) {
                 onClick={() => openTask(task.id)}
                 className="cursor-pointer hover:bg-indigo-50"
               >
-                <td className="px-3 py-2.5 font-mono text-[11px] text-slate-400">
+                <td className="px-3 py-2.5 font-mono text-[11px] text-slate-500">
                   {task.externalId ?? '—'}
                 </td>
                 <td className="max-w-xs px-3 py-2.5 font-medium text-slate-800">
@@ -101,24 +101,24 @@ export function BacklogView({ board }: Props) {
                 </td>
                 <td className="px-3 py-2.5">
                   {task.priority ? (
-                    <span className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${PRIORITY_BADGE[task.priority]}`}>
+                    <span className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${PRIORITY_BADGE[task.priority]}`}>
                       {task.priority}
                     </span>
                   ) : (
-                    <span className="text-slate-300">—</span>
+                    <span className="text-slate-400">—</span>
                   )}
                 </td>
                 <td className="whitespace-nowrap px-3 py-2.5 text-xs text-slate-500">
-                  {task.sprintName ?? <span className="text-slate-300">—</span>}
+                  {task.sprintName ?? <span className="text-slate-400">—</span>}
                 </td>
                 <td className="whitespace-nowrap px-3 py-2.5 text-xs text-slate-500">
-                  {task.assignments?.[0]?.memberName ?? <span className="text-slate-300">—</span>}
+                  {task.assignments?.[0]?.memberName ?? <span className="text-slate-400">—</span>}
                 </td>
                 <td className="whitespace-nowrap px-3 py-2.5 text-xs text-slate-500">
-                  {task.epicName ?? <span className="text-slate-300">—</span>}
+                  {task.epicName ?? <span className="text-slate-400">—</span>}
                 </td>
                 <td className="whitespace-nowrap px-3 py-2.5">
-                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] text-slate-600">
+                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] text-slate-600">
                     {columnLabelForTask(board, task)}
                   </span>
                 </td>

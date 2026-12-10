@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { confirmDeleteSprint } from '@/lib/deleteActions';
 import type { SprintBoardDto, SprintTaskDto, EpicDto, SprintDto } from '@sprintflow/shared';
+import { Button } from '@sprintflow/ui';
 import { deleteTask, updateTask, upsertAssignment, removeAssignment } from '@/lib/api/tasks';
 import { updateSprint, upsertSprintActual, deleteSprintActual } from '@/lib/api/sprints';
 import { updateEpic, updateProjectMember } from '@/lib/api/projects';
@@ -112,7 +113,7 @@ function OwnerChips({
                   setShowAdd(false);
                 }
               }}
-              className="flex items-center gap-1 rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 hover:ring-1 hover:ring-indigo-300 transition-all cursor-pointer transform hover:scale-105 active:scale-95"
+              className="flex items-center gap-1 rounded-full bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 hover:ring-1 hover:ring-indigo-300 transition-all cursor-pointer transform hover:scale-105 active:scale-95"
             >
               <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-indigo-200 text-[7px] font-bold text-indigo-700">
                 {a.memberName.slice(0, 2).toUpperCase()}
@@ -126,10 +127,10 @@ function OwnerChips({
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex items-center justify-between border-b border-slate-100 pb-1 mb-1.5">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Edit Assignment</span>
+                  <span className="text-xs font-medium text-slate-500">Edit Assignment</span>
                   <button
                     onClick={() => setActiveChipId(null)}
-                    className="rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                    className="rounded p-0.5 text-slate-500 hover:bg-slate-100 hover:text-slate-600"
                   >
                     <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -139,7 +140,7 @@ function OwnerChips({
                 
                 <div className="space-y-2">
                   <div>
-                    <label className="block text-[10px] font-medium text-slate-400">Committed Hours</label>
+                    <label className="block text-[11px] font-medium text-slate-500">Committed Hours</label>
                     <div className="mt-1 flex items-center gap-1">
                       <input
                         type="number"
@@ -162,7 +163,7 @@ function OwnerChips({
                           const h = parseFloat(hoursInput);
                           if (!isNaN(h) && h > 0) assignMutation.mutate({ memberId: a.projectMemberId, hours: h });
                         }}
-                        className="rounded bg-indigo-600 px-2 py-1 text-[10px] font-semibold text-white hover:bg-indigo-700"
+                        className="rounded bg-indigo-600 px-2 py-1 text-[11px] font-semibold text-white hover:bg-indigo-700"
                       >
                         Save
                       </button>
@@ -176,7 +177,7 @@ function OwnerChips({
                           removeAssignMutation.mutate(a.projectMemberId);
                         }
                       }}
-                      className="flex items-center gap-1 text-[10px] font-medium text-red-600 hover:text-red-700"
+                      className="flex items-center gap-1 text-[11px] font-medium text-red-600 hover:text-red-700"
                     >
                       <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -200,7 +201,7 @@ function OwnerChips({
             setActiveChipId(null);
             setHoursInput('');
           }}
-          className="flex h-4.5 w-4.5 items-center justify-center rounded-full border border-dashed border-slate-300 text-slate-400 hover:border-indigo-400 hover:text-indigo-600 transition-colors cursor-pointer transform hover:scale-110 active:scale-95"
+          className="flex h-4.5 w-4.5 items-center justify-center rounded-full border border-dashed border-slate-300 text-slate-500 hover:border-indigo-400 hover:text-indigo-600 transition-colors cursor-pointer transform hover:scale-110 active:scale-95"
           title="Add assignment"
         >
           <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -214,10 +215,10 @@ function OwnerChips({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-1 mb-1.5">
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Assign Member</span>
+              <span className="text-xs font-medium text-slate-500">Assign Member</span>
               <button
                 onClick={() => setShowAdd(false)}
-                className="rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                className="rounded p-0.5 text-slate-500 hover:bg-slate-100 hover:text-slate-600"
               >
                 <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -227,7 +228,7 @@ function OwnerChips({
 
             <div className="space-y-2">
               <div>
-                <label className="block text-[10px] font-medium text-slate-400">Select Member</label>
+                <label className="block text-[11px] font-medium text-slate-500">Select Member</label>
                 <select
                   onChange={(e) => {
                     const mId = e.target.value;
@@ -248,7 +249,7 @@ function OwnerChips({
               </div>
 
               <div>
-                <label className="block text-[10px] font-medium text-slate-400">Hours (optional)</label>
+                <label className="block text-[11px] font-medium text-slate-500">Hours (optional)</label>
                 <input
                   type="number"
                   value={hoursInput}
@@ -294,8 +295,8 @@ function PrioritySelector({
     <div className="relative" onClick={(e) => e.stopPropagation()}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className={`rounded px-1.5 py-0.5 text-[10px] font-bold ring-1 transition-all duration-150 transform hover:scale-105 active:scale-95 cursor-pointer ${
-          priority ? PRIORITY_COLORS[priority] : 'bg-slate-50 text-slate-400 ring-slate-200 hover:ring-indigo-300'
+        className={`rounded px-1.5 py-0.5 text-[11px] font-bold ring-1 transition-all duration-150 transform hover:scale-105 active:scale-95 cursor-pointer ${
+          priority ? PRIORITY_COLORS[priority] : 'bg-slate-50 text-slate-500 ring-slate-200 hover:ring-indigo-300'
         }`}
       >
         {priority || '—'}
@@ -313,11 +314,11 @@ function PrioritySelector({
               className="flex w-full items-center px-2 py-1 text-left text-xs text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 transition-colors"
             >
               {p ? (
-                <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold ring-1 ${PRIORITY_COLORS[p]}`}>
+                <span className={`rounded px-1.5 py-0.5 text-[11px] font-bold ring-1 ${PRIORITY_COLORS[p]}`}>
                   {p}
                 </span>
               ) : (
-                <span className="text-slate-400">— None —</span>
+                <span className="text-slate-500">— None —</span>
               )}
             </button>
           ))}
@@ -386,7 +387,7 @@ function EditableTitle({
   return (
     <span
       className={`text-sm text-slate-800 hover:text-indigo-700 cursor-pointer transition-all duration-300 font-medium select-none ${
-        done ? 'line-through text-slate-400 opacity-60' : ''
+        done ? 'line-through text-slate-500 opacity-60' : ''
       }`}
       onClick={onClick}
       onDoubleClick={(e) => {
@@ -431,7 +432,7 @@ function EpicHeaderEdit({
     <div className="relative" onClick={(e) => e.stopPropagation()}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors transform hover:scale-110 active:scale-95 cursor-pointer"
+        className="rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-600 transition-colors transform hover:scale-110 active:scale-95 cursor-pointer"
         title="Edit Epic details"
       >
         <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -443,10 +444,10 @@ function EpicHeaderEdit({
       {isOpen && (
         <div className="absolute right-0 top-full z-50 mt-1 w-56 rounded-lg border border-slate-200 bg-white p-3 shadow-lg animate-in fade-in slide-in-from-top-1 duration-150">
           <div className="flex items-center justify-between border-b border-slate-100 pb-1 mb-2">
-            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Edit Epic</span>
+            <span className="text-xs font-medium text-slate-500">Edit Epic</span>
             <button
               onClick={() => setIsOpen(false)}
-              className="rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+              className="rounded p-0.5 text-slate-500 hover:bg-slate-100 hover:text-slate-600"
             >
               <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -456,7 +457,7 @@ function EpicHeaderEdit({
 
           <div className="space-y-3">
             <div>
-              <label className="block text-[10px] font-medium text-slate-400">Epic Name</label>
+              <label className="block text-[11px] font-medium text-slate-500">Epic Name</label>
               <input
                 type="text"
                 value={name}
@@ -471,7 +472,7 @@ function EpicHeaderEdit({
             </div>
 
             <div>
-              <label className="block text-[10px] font-medium text-slate-400 mb-1">Color Palette</label>
+              <label className="block text-[11px] font-medium text-slate-500 mb-1">Color Palette</label>
               <div className="grid grid-cols-5 gap-1.5">
                 {COLORS.map((c) => (
                   <button
@@ -490,7 +491,7 @@ function EpicHeaderEdit({
               <button
                 disabled={!name.trim() || name.trim() === epic.name}
                 onClick={() => mutation.mutate({ name: name.trim() })}
-                className="rounded bg-indigo-600 px-2.5 py-1 text-[10px] font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                className="rounded bg-indigo-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
               >
                 Save
               </button>
@@ -591,8 +592,8 @@ function SprintActualsPanel({
   return (
     <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50/60 overflow-hidden">
       <div className="px-4 py-2 border-b border-slate-200 flex items-center justify-between">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Log Sprint Actuals</span>
-        <span className="text-[10px] text-slate-400">{memberActuals.length}/{memberWorkload.length} saved</span>
+        <span className="text-xs font-medium text-slate-500">Log Sprint Actuals</span>
+        <span className="text-[11px] text-slate-500">{memberActuals.length}/{memberWorkload.length} saved</span>
       </div>
 
       <div className="divide-y divide-slate-100">
@@ -605,11 +606,11 @@ function SprintActualsPanel({
 
           return (
             <div key={mw.member.id} className="flex items-center gap-3 px-4 py-2.5">
-              <div className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-indigo-100 text-[9px] font-bold text-indigo-700">
+              <div className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-indigo-100 text-[11px] font-bold text-indigo-700">
                 {mw.member.name.slice(0, 2).toUpperCase()}
               </div>
               <span className="flex-1 text-xs font-medium text-slate-700">{mw.member.name}</span>
-              <span className="text-[10px] text-slate-400 w-14 text-right">{mw.committedHours}h plan</span>
+              <span className="text-[11px] text-slate-500 w-14 text-right">{mw.committedHours}h plan</span>
               <input
                 type="number"
                 value={val}
@@ -624,10 +625,10 @@ function SprintActualsPanel({
                   : 'border-slate-200 focus:border-indigo-400'
                 }`}
               />
-              <span className="text-[10px] text-slate-400 w-6">hrs</span>
+              <span className="text-[11px] text-slate-500 w-6">hrs</span>
               {!isNaN(inputVal) && val !== '' && mw.committedHours > 0 && (
-                <span className={`text-[9px] font-bold w-12 text-right ${
-                  inputVal <= mw.committedHours ? 'text-emerald-600' : 'text-rose-600'
+                <span className={`text-[11px] font-bold w-12 text-right ${
+                  inputVal <= mw.committedHours ? 'text-emerald-700' : 'text-rose-600'
                 }`}>
                   {inputVal <= mw.committedHours
                     ? `+${(mw.committedHours - inputVal).toFixed(1)}h`
@@ -642,14 +643,14 @@ function SprintActualsPanel({
       <div className="border-t border-slate-200 px-4 py-2.5 flex items-center justify-between bg-white gap-3">
         <div className="flex items-center gap-3 min-w-0">
           {filledMembers.length > 0 && (
-            <span className="text-[10px] text-slate-500 shrink-0">
+            <span className="text-[11px] text-slate-500 shrink-0">
               <span className="font-semibold text-slate-700">{inputTotal.toFixed(1)}h</span>
               {' / '}
               <span className="font-semibold text-slate-700">{totalPlanned}h</span>
             </span>
           )}
           {inputEfficiencyPct !== null && (
-            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+            <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
               inputEfficiencyPct >= 100 ? 'bg-emerald-50 text-emerald-700'
               : inputEfficiencyPct >= 80  ? 'bg-amber-50 text-amber-700'
               : 'bg-rose-50 text-rose-700'
@@ -660,14 +661,14 @@ function SprintActualsPanel({
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {justSaved && (
-            <span className="text-[10px] font-semibold text-emerald-600">✓ Saved</span>
+            <span className="text-[11px] font-semibold text-emerald-700">✓ Saved</span>
           )}
           <button
             type="button"
             onClick={() => void handleSaveAll()}
             disabled={!canSave}
             className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-              isSaving ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
+              isSaving ? 'bg-slate-100 text-slate-500 cursor-not-allowed'
               : isDirty  ? 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm shadow-indigo-100'
               : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
             }`}
@@ -735,11 +736,11 @@ function EditableSprintHeader({
   const statusColors: Record<string, string> = {
     PLANNING:  'bg-amber-100 text-amber-700 hover:bg-amber-200',
     ACTIVE:    'bg-green-100 text-green-700 hover:bg-green-200',
-    COMPLETED: 'bg-slate-100 text-slate-500 hover:bg-slate-200',
+    COMPLETED: 'bg-slate-100 text-slate-600 hover:bg-slate-200',
   };
 
   return (
-    <div className="flex-shrink-0 border-b border-slate-200 bg-white px-6 py-4">
+    <div className="flex-shrink-0 border-b border-slate-200 bg-white px-4 py-4 sm:px-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         
         {/* Left section: Sprint Details */}
@@ -775,15 +776,17 @@ function EditableSprintHeader({
             ) : (
               <div className="group flex items-center gap-1.5">
                 <h1
-                  className="text-xl font-bold text-slate-900 cursor-pointer hover:text-indigo-600 transition-colors"
+                  className="text-xl font-semibold tracking-tight text-slate-900 cursor-pointer hover:text-indigo-700 transition-colors"
                   onClick={() => { setTempName(sprint.name); setEditingField('name'); }}
                   title="Click to edit sprint name"
                 >
                   {sprint.name}
                 </h1>
                 <button
+                  type="button"
+                  aria-label="Rename sprint"
                   onClick={() => { setTempName(sprint.name); setEditingField('name'); }}
-                  className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-slate-600 transition-opacity"
+                  className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-slate-500 hover:text-slate-600 transition-opacity"
                 >
                   <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
@@ -795,15 +798,16 @@ function EditableSprintHeader({
             {/* Status Dropdown selector */}
             <div className="relative">
               <select
+                aria-label="Sprint status"
                 value={sprint.status}
                 onChange={(e) => mutation.mutate({ status: e.target.value as any })}
                 className={`rounded-full px-2.5 py-0.5 text-xs font-semibold border-0 cursor-pointer appearance-none focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all duration-200 ${
                   statusColors[sprint.status]
                 }`}
               >
-                <option value="PLANNING">PLANNING</option>
-                <option value="ACTIVE">ACTIVE</option>
-                <option value="COMPLETED">COMPLETED</option>
+                <option value="PLANNING">Planning</option>
+                <option value="ACTIVE">Active</option>
+                <option value="COMPLETED">Completed</option>
               </select>
             </div>
 
@@ -812,8 +816,8 @@ function EditableSprintHeader({
               {editingField === 'release' ? (
                 <div className="absolute left-0 top-full z-50 mt-1 w-64 rounded-lg border border-slate-200 bg-white p-3 shadow-lg animate-in fade-in slide-in-from-top-1 duration-150">
                   <div className="flex items-center justify-between border-b border-slate-100 pb-1.5 mb-2">
-                    <span className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Release Milestone</span>
-                    <button onClick={() => setEditingField(null)} className="text-slate-400 hover:text-slate-600">
+                    <span className="text-xs font-medium text-slate-500">Release Milestone</span>
+                    <button onClick={() => setEditingField(null)} className="text-slate-500 hover:text-slate-600">
                       <svg className="h-4.5 w-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                       </svg>
@@ -833,7 +837,7 @@ function EditableSprintHeader({
                     {tempReleaseMilestone && (
                       <>
                         <div>
-                          <label className="block text-[10px] font-medium text-slate-400">Release Label</label>
+                          <label className="block text-[11px] font-medium text-slate-500">Release Label</label>
                           <input
                             type="text"
                             value={tempReleaseLabel}
@@ -843,7 +847,7 @@ function EditableSprintHeader({
                           />
                         </div>
                         <div>
-                          <label className="block text-[10px] font-medium text-slate-400">Release Date</label>
+                          <label className="block text-[11px] font-medium text-slate-500">Release Date</label>
                           <input
                             type="date"
                             value={tempReleaseDate}
@@ -881,7 +885,7 @@ function EditableSprintHeader({
                   className={`rounded px-2 py-0.5 text-xs font-bold transition-all transform hover:scale-105 active:scale-95 ${
                     sprint.releaseMilestone
                       ? 'bg-indigo-100 text-indigo-600 hover:bg-indigo-200'
-                      : 'border border-dashed border-slate-300 text-slate-400 hover:border-indigo-300 hover:text-indigo-600'
+                      : 'border border-dashed border-slate-300 text-slate-500 hover:border-indigo-300 hover:text-indigo-600'
                   }`}
                 >
                   {sprint.releaseMilestone ? (sprint.releaseLabel ?? 'Release') : '+ Release Milestone'}
@@ -922,7 +926,7 @@ function EditableSprintHeader({
               <p
                 onClick={() => { setTempGoal(sprint.goal ?? ''); setEditingField('goal'); }}
                 className={`text-sm cursor-pointer hover:text-indigo-600 transition-colors select-none ${
-                  sprint.goal ? 'text-slate-500' : 'text-slate-400 italic'
+                  sprint.goal ? 'text-slate-500' : 'text-slate-500 italic'
                 }`}
                 title="Click to edit goal"
               >
@@ -932,7 +936,7 @@ function EditableSprintHeader({
           </div>
 
           {/* Row 3: Dates & Days */}
-          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400 select-none">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 select-none">
             {editingField === 'dates' ? (
               <div className="flex items-center gap-2">
                 <input
@@ -955,13 +959,13 @@ function EditableSprintHeader({
                       endDate: tempEndDate ? new Date(tempEndDate).toISOString() : null,
                     });
                   }}
-                  className="rounded bg-indigo-600 px-2 py-0.5 text-[10px] font-semibold text-white hover:bg-indigo-700"
+                  className="rounded bg-indigo-600 px-2 py-0.5 text-[11px] font-semibold text-white hover:bg-indigo-700"
                 >
                   Save
                 </button>
                 <button
                   onClick={() => setEditingField(null)}
-                  className="text-slate-400 hover:text-slate-600 text-[10px]"
+                  className="text-slate-500 hover:text-slate-600 text-[11px]"
                 >
                   Cancel
                 </button>
@@ -976,9 +980,15 @@ function EditableSprintHeader({
                 className="cursor-pointer hover:text-indigo-600 transition-colors"
                 title="Click to edit sprint dates"
               >
-                {sprint.startDate ? new Date(sprint.startDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '?'}
-                {' → '}
-                {sprint.endDate ? new Date(sprint.endDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '?'}
+                {!sprint.startDate && !sprint.endDate ? (
+                  <span className="text-indigo-700">Set dates</span>
+                ) : (
+                  <>
+                    {sprint.startDate ? new Date(sprint.startDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'No start'}
+                    {' → '}
+                    {sprint.endDate ? new Date(sprint.endDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'No end'}
+                  </>
+                )}
               </span>
             )}
 
@@ -1014,7 +1024,7 @@ function EditableSprintHeader({
                     }
                   }}
                 />
-                <span className="text-[10px] text-slate-400">working days</span>
+                <span className="text-[11px] text-slate-500">working days</span>
               </div>
             ) : (
               <span
@@ -1031,25 +1041,27 @@ function EditableSprintHeader({
 
         {/* Right section: Budget status */}
         <div className="min-w-[200px] flex-shrink-0 flex flex-col items-end gap-2">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
+          <div className="flex items-center gap-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              aria-expanded={showActuals}
               onClick={() => setShowActuals((v) => !v)}
-              className={`text-[11px] font-semibold transition-colors ${showActuals ? 'text-emerald-700 underline' : 'text-emerald-600 hover:text-emerald-700'}`}
             >
               {showActuals ? 'Hide actuals' : 'Log actuals'}
-            </button>
-            <button
-              type="button"
-              onClick={handleDeleteSprint}
-              className="text-[11px] font-medium text-rose-600 hover:text-rose-700 transition-colors"
-            >
-              Delete sprint
-            </button>
+            </Button>
+            <span className="h-5 w-px bg-slate-200" aria-hidden />
+            <Button variant="danger-ghost" size="sm" onClick={handleDeleteSprint} title="Delete this sprint">
+              <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+              Delete
+            </Button>
           </div>
           {blockedCount > 0 && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-red-50 border border-red-100 px-3 py-1 text-xs font-bold text-red-600 animate-pulse">
-              🚫 {blockedCount} Blocked Task{blockedCount > 1 ? 's' : ''}
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-700">
+              <span className="h-1.5 w-1.5 rounded-full bg-red-500" aria-hidden />
+              {blockedCount} blocked task{blockedCount > 1 ? 's' : ''}
             </span>
           )}
           <div className="w-full">
@@ -1057,15 +1069,15 @@ function EditableSprintHeader({
               <span>{plannedHours}h planned</span>
               <span>{budgetHours}h budget</span>
             </div>
-            <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100 shadow-inner">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
               <div
                 className={`h-full rounded-full transition-all duration-500 ease-out ${
-                  isOver ? 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.4)]' : usedPct > 85 ? 'bg-amber-400' : 'bg-indigo-500'
+                  isOver ? 'bg-red-500' : usedPct > 85 ? 'bg-amber-400' : 'bg-indigo-500'
                 }`}
                 style={{ width: `${Math.min(100, usedPct)}%` }}
               />
             </div>
-            <p className={`mt-1 text-right text-xs font-semibold ${isOver ? 'text-red-600 animate-pulse' : 'text-emerald-600'}`}>
+            <p className={`mt-1 text-right text-xs font-semibold ${isOver ? 'text-red-700' : 'text-emerald-700'}`}>
               {isOver ? `${plannedHours - budgetHours}h overloaded` : `${bufferHours}h buffer`}
             </p>
           </div>
@@ -1109,7 +1121,7 @@ function EditableCapacity({
     },
   });
 
-  if (!projectId) return <span className="font-mono text-slate-400">{member.hoursPerDay * daysPerWeek}h</span>;
+  if (!projectId) return <span className="font-mono text-slate-500">{member.hoursPerDay * daysPerWeek}h</span>;
 
   if (isEditing) {
     return (
@@ -1143,7 +1155,7 @@ function EditableCapacity({
           max="24"
           step="0.5"
         />
-        <span className="text-[10px] text-slate-400">h/d</span>
+        <span className="text-[11px] text-slate-500">h/d</span>
       </div>
     );
   }
@@ -1273,11 +1285,11 @@ function BlockedToggle({
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-slate-100 pb-1 mb-1.5">
-          <span className="text-[10px] font-bold text-red-600 uppercase tracking-wide">Block Task</span>
+          <span className="text-xs font-medium text-red-600">Block Task</span>
           <button
             type="button"
             onClick={() => setIsOpen(false)}
-            className="rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="rounded p-0.5 text-slate-500 hover:bg-slate-100 hover:text-slate-600"
           >
             <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -1287,7 +1299,7 @@ function BlockedToggle({
 
         <div className="space-y-2">
           <div>
-            <label className="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-medium text-slate-500 mb-1">
               Reason for block *
             </label>
             <input
@@ -1309,7 +1321,7 @@ function BlockedToggle({
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="rounded px-2 py-1 text-[10px] font-medium text-slate-500 hover:bg-slate-50"
+              className="rounded px-2 py-1 text-[11px] font-medium text-slate-500 hover:bg-slate-50"
             >
               Cancel
             </button>
@@ -1321,7 +1333,7 @@ function BlockedToggle({
                 }
               }}
               disabled={!reasonInput.trim()}
-              className="rounded bg-red-600 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-red-700 disabled:opacity-50"
+              className="rounded bg-red-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-red-700 disabled:opacity-50"
             >
               Block Task
             </button>
@@ -1393,6 +1405,7 @@ function TaskRow({
       <td className="w-8 px-3 py-2.5">
         <input
           type="checkbox"
+          aria-label={`Mark "${task.title}" done`}
           checked={isChecked}
           onChange={(e) => {
             setIsChecked(e.target.checked);
@@ -1430,7 +1443,7 @@ function TaskRow({
             onClick={() => onEdit(task.id)}
           />
           {task.blocked && (
-            <span className="inline-flex items-center gap-1 rounded bg-red-50 border border-red-150 px-1.5 py-0.5 text-[9px] font-bold text-red-600 tracking-wide uppercase select-none cursor-help" title={task.blockedReason || 'Blocked'}>
+            <span className="inline-flex items-center gap-1 rounded bg-red-50 border border-red-200 px-1.5 py-0.5 text-[11px] font-semibold text-red-600 tracking-wide uppercase select-none cursor-help" title={task.blockedReason || 'Blocked'}>
               🚫 Blocked
             </span>
           )}
@@ -1444,7 +1457,7 @@ function TaskRow({
               }
             }}
             disabled={isDeleting}
-            className="ml-auto rounded p-1 text-slate-300 hover:bg-red-50 hover:text-red-600 transition-all opacity-60 hover:opacity-100 disabled:opacity-30"
+            className="ml-auto rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-600 transition-all opacity-60 hover:opacity-100 disabled:opacity-30"
             title="Delete task"
             aria-label="Delete task"
           >
@@ -1531,7 +1544,7 @@ function EpicSection({
         </div>
 
         <div className="flex items-center gap-2 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
-          <span className="text-xs text-slate-400 select-none">{tasks.length} task{tasks.length !== 1 ? 's' : ''}</span>
+          <span className="text-xs text-slate-500 select-none">{tasks.length} task{tasks.length !== 1 ? 's' : ''}</span>
           
           {epic && (
             <EpicHeaderEdit
@@ -1543,10 +1556,10 @@ function EpicSection({
 
           <button
             onClick={() => setCollapsed((c) => !c)}
-            className="rounded p-0.5 text-slate-400 hover:bg-slate-100"
+            className="rounded p-0.5 text-slate-500 hover:bg-slate-100"
           >
             <svg
-              className={`h-4 w-4 text-slate-400 transition-transform duration-200 ${collapsed ? '-rotate-90' : ''}`}
+              className={`h-4 w-4 text-slate-500 transition-transform duration-200 ${collapsed ? '-rotate-90' : ''}`}
               fill="none" stroke="currentColor" viewBox="0 0 24 24"
             >
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -1591,7 +1604,7 @@ function EpicSection({
           ) : (
             <button
               onClick={() => setAddingTask(true)}
-              className="flex w-full items-center gap-2 border-t border-slate-100 px-4 py-2.5 text-xs text-slate-400 hover:bg-slate-50 hover:text-indigo-600 transition-colors select-none font-medium rounded-b-xl"
+              className="flex w-full items-center gap-2 border-t border-slate-100 px-4 py-2.5 text-xs text-slate-500 hover:bg-slate-50 hover:text-indigo-600 transition-colors select-none font-medium rounded-b-xl"
             >
               <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -1695,7 +1708,7 @@ export function SprintBoardView({ board, workspaceId, onRefresh }: Props) {
       <div className="flex-shrink-0 border-b border-slate-100 bg-slate-50/70 px-6 py-1 select-none">
         <table className="w-full">
           <thead>
-            <tr className="text-left text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <tr className="text-left text-xs font-medium text-slate-500">
               <th className="w-8 py-2 px-3" />
               <th className="w-12 px-2 py-2">Pri</th>
               <th className="w-10 px-2 py-2 text-center">🚫</th>
@@ -1730,8 +1743,8 @@ export function SprintBoardView({ board, workspaceId, onRefresh }: Props) {
 
         {board.tasks.length === 0 && (
           <div className="flex flex-col items-center justify-center py-8 text-center">
-            <p className="text-sm font-medium text-slate-400">No tasks in this sprint yet.</p>
-            <p className="mt-1 text-xs text-slate-300">Use “Add task” below to create the first one.</p>
+            <p className="text-sm font-medium text-slate-500">No tasks in this sprint yet.</p>
+            <p className="mt-1 text-xs text-slate-500">Use “Add task” below to create the first one.</p>
           </div>
         )}
 
@@ -1743,7 +1756,7 @@ export function SprintBoardView({ board, workspaceId, onRefresh }: Props) {
             </h2>
             <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
               <table className="w-full text-sm">
-                <thead className="bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-400 select-none border-b border-slate-100">
+                <thead className="bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500 select-none border-b border-slate-100">
                   <tr>
                     <th className="px-4 py-2.5 text-left">Member</th>
                     <th className="px-4 py-2.5 text-right">Committed</th>
@@ -1757,7 +1770,7 @@ export function SprintBoardView({ board, workspaceId, onRefresh }: Props) {
                     <tr key={mw.member.id} className="hover:bg-slate-50/50 transition-colors duration-150">
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2 select-none">
-                          <div className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-indigo-100 text-[9px] font-bold text-indigo-700 ring-2 ring-indigo-50">
+                          <div className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-indigo-100 text-[11px] font-bold text-indigo-700 ring-2 ring-indigo-50">
                             {mw.member.name.slice(0, 2).toUpperCase()}
                           </div>
                           <span className="font-semibold text-slate-800">{mw.member.name}</span>
@@ -1777,13 +1790,13 @@ export function SprintBoardView({ board, workspaceId, onRefresh }: Props) {
                       <td className="px-4 py-3 text-right select-none">
                         {mw.p0Count > 0
                           ? <span className="rounded bg-red-100 px-1.5 py-0.5 text-xs font-bold text-red-700 shadow-sm">{mw.p0Count}</span>
-                          : <span className="text-slate-300">—</span>
+                          : <span className="text-slate-400">—</span>
                         }
                       </td>
                       <td className="px-4 py-3 text-center select-none">
                         {mw.overloaded
-                          ? <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-600 animate-pulse ring-2 ring-red-200">OVERLOADED</span>
-                          : <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-600">OK</span>
+                          ? <span className="rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-bold text-red-600 ring-2 ring-red-200">OVERLOADED</span>
+                          : <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-700">OK</span>
                         }
                       </td>
                     </tr>

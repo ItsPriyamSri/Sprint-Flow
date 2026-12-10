@@ -67,7 +67,7 @@ export function TaskCard({ task, columnId, onEdit }: Props) {
           e.stopPropagation();
           onEdit();
         }}
-        className="absolute right-2 top-2 z-10 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-medium text-slate-600 opacity-0 shadow-sm transition hover:border-indigo-300 hover:text-indigo-600 group-hover:opacity-100"
+        className="absolute right-2 top-2 z-10 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 opacity-0 shadow-sm transition hover:border-indigo-300 hover:text-indigo-600 group-hover:opacity-100 focus-visible:opacity-100"
         aria-label="Edit task"
       >
         Edit
@@ -77,27 +77,27 @@ export function TaskCard({ task, columnId, onEdit }: Props) {
 
       <div className="mt-2 flex flex-wrap gap-1.5">
         {task.blocked && (
-          <span className="rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-bold text-red-700 animate-pulse" title={task.blockedReason || 'Blocked'}>
+          <span className="rounded bg-red-100 px-1.5 py-0.5 text-[11px] font-bold text-red-700" title={task.blockedReason || 'Blocked'}>
             🚫 Blocked
           </span>
         )}
         {task.externalId && (
-          <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-500">
+          <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-500">
             #{task.externalId}
           </span>
         )}
         {task.priority && (
-          <span className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${PRIORITY_COLORS[task.priority] ?? ''}`}>
+          <span className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${PRIORITY_COLORS[task.priority] ?? ''}`}>
             {task.priority}
           </span>
         )}
         {task.epicName && (
-          <span className="rounded bg-purple-100 px-1.5 py-0.5 text-[10px] font-medium text-purple-700">
+          <span className="rounded bg-purple-100 px-1.5 py-0.5 text-[11px] font-medium text-purple-700">
             {task.epicName}
           </span>
         )}
         {task.sprintName && (
-          <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] text-indigo-600">
+          <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[11px] text-indigo-600">
             {task.sprintName}
           </span>
         )}
@@ -106,7 +106,7 @@ export function TaskCard({ task, columnId, onEdit }: Props) {
       {task.assignments && task.assignments.length > 0 && (
         <div className="mt-2 flex flex-wrap items-center gap-1">
           {task.assignments.slice(0, 3).map((a) => (
-            <div key={a.id} className="flex items-center gap-0.5 rounded-full bg-indigo-100 px-1.5 py-0.5 text-[9px] font-bold text-indigo-700">
+            <div key={a.id} className="flex items-center gap-0.5 rounded-full bg-indigo-100 px-1.5 py-0.5 text-[11px] font-bold text-indigo-700">
               {a.memberName.slice(0, 2).toUpperCase()}
             </div>
           ))}

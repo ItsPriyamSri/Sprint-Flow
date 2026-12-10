@@ -15,7 +15,7 @@ export function LoginForm() {
   const setAuth = useAuthStore((s) => s.setAuth);
 
   useEffect(() => {
-    if (hydrated && token) router.replace('/board');
+    if (hydrated && token) router.replace('/overview');
   }, [hydrated, token, router]);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -24,7 +24,7 @@ export function LoginForm() {
     mutationFn: () => login(email, password),
     onSuccess: (data) => {
       setAuth(data.accessToken, data.user);
-      router.replace('/board');
+      router.replace('/overview');
     },
   });
 

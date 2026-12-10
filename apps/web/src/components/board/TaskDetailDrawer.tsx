@@ -26,7 +26,7 @@ const PRIORITY_OPTIONS = [
 ];
 
 const PRIORITY_COLOR: Record<string, string> = {
-  P0: 'text-red-600', P1: 'text-amber-600', P2: 'text-slate-500',
+  P0: 'text-red-600', P1: 'text-amber-700', P2: 'text-slate-500',
 };
 
 const ACTION_ICONS: Record<string, string> = {
@@ -70,29 +70,29 @@ function CommentItem({
     <div className="rounded-lg bg-slate-50 px-3 py-2.5 relative group border border-slate-100 hover:border-slate-200 transition-colors">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-indigo-100 text-[9px] font-bold text-indigo-700">
+          <div className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-indigo-100 text-[11px] font-bold text-indigo-700">
             {comment.author.name.slice(0, 2).toUpperCase()}
           </div>
           <span className="text-xs font-semibold text-slate-700">{comment.author.name}</span>
-          <span className="text-[10px] text-slate-400">{timeAgo(comment.createdAt)}</span>
+          <span className="text-[11px] text-slate-500">{timeAgo(comment.createdAt)}</span>
         </div>
         
         {isAuthor && !isEditing && (
-          <div className="opacity-0 group-hover:opacity-100 flex items-center gap-1.5 transition-opacity">
+          <div className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 flex items-center gap-1.5 transition-opacity">
             <button
               onClick={() => { setIsEditing(true); setEditBody(comment.body); }}
-              className="text-[10px] text-slate-400 hover:text-indigo-650 hover:text-indigo-600 font-semibold"
+              className="text-[11px] text-slate-500 hover:text-indigo-650 hover:text-indigo-600 font-semibold"
             >
               Edit
             </button>
-            <span className="text-[10px] text-slate-300">•</span>
+            <span className="text-[11px] text-slate-400">•</span>
             <button
               onClick={() => {
                 if (window.confirm('Delete comment? This cannot be undone.')) {
                   deleteMutation.mutate();
                 }
               }}
-              className="text-[10px] text-slate-400 hover:text-red-600 font-semibold"
+              className="text-[11px] text-slate-500 hover:text-red-600 font-semibold"
             >
               Delete
             </button>
@@ -111,14 +111,14 @@ function CommentItem({
           <div className="flex justify-end gap-1.5">
             <button
               onClick={() => setIsEditing(false)}
-              className="rounded px-2 py-0.5 text-[10px] font-medium text-slate-500 hover:bg-slate-100"
+              className="rounded px-2 py-0.5 text-[11px] font-medium text-slate-500 hover:bg-slate-100"
             >
               Cancel
             </button>
             <button
               onClick={() => { if (editBody.trim() && editBody !== comment.body) editMutation.mutate(editBody.trim()); }}
               disabled={!editBody.trim() || editBody === comment.body || editMutation.isPending}
-              className="rounded bg-indigo-600 px-2.5 py-0.5 text-[10px] font-bold text-white hover:bg-indigo-700 disabled:opacity-50"
+              className="rounded bg-indigo-600 px-2.5 py-0.5 text-[11px] font-bold text-white hover:bg-indigo-700 disabled:opacity-50"
             >
               Save
             </button>
@@ -179,7 +179,7 @@ function AssignmentsEditor({
       <div className="mt-1 space-y-1.5">
         {task.assignments.map((a) => (
           <div key={a.id} className="flex items-center gap-2 rounded-lg border border-slate-100 bg-slate-50 px-2 py-1.5 text-xs">
-            <div className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-indigo-100 text-[9px] font-bold text-indigo-700">
+            <div className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-indigo-100 text-[11px] font-bold text-indigo-700">
               {a.memberName.slice(0, 2).toUpperCase()}
             </div>
             <span className="flex-1 font-medium text-slate-700">{a.memberName}</span>
@@ -200,18 +200,18 @@ function AssignmentsEditor({
                     if (!isNaN(h) && h >= 0) upsertMut.mutate({ memberId: a.projectMemberId, hours: h });
                   }}
                   disabled={upsertMut.isPending}
-                  className="rounded bg-indigo-600 px-2 py-0.5 text-[10px] font-bold text-white hover:bg-indigo-700 disabled:opacity-50"
+                  className="rounded bg-indigo-600 px-2 py-0.5 text-[11px] font-bold text-white hover:bg-indigo-700 disabled:opacity-50"
                 >
                   Save
                 </button>
-                <button onClick={() => setEditingId(null)} className="text-[10px] text-slate-400 hover:text-slate-600">✕</button>
+                <button onClick={() => setEditingId(null)} className="text-[11px] text-slate-500 hover:text-slate-600">✕</button>
               </>
             ) : (
               <>
                 <span className="font-mono text-slate-500">{a.hours}h</span>
                 <button
                   onClick={() => { setEditingId(a.projectMemberId); setEditHours(String(a.hours)); }}
-                  className="ml-1 text-[10px] text-slate-400 hover:text-indigo-600"
+                  className="ml-1 text-[11px] text-slate-500 hover:text-indigo-600"
                   title="Edit hours"
                 >
                   ✎
@@ -219,7 +219,7 @@ function AssignmentsEditor({
                 <button
                   onClick={() => removeMut.mutate(a.projectMemberId)}
                   disabled={removeMut.isPending}
-                  className="text-[10px] text-slate-400 hover:text-red-500 disabled:opacity-50"
+                  className="text-[11px] text-slate-500 hover:text-red-500 disabled:opacity-50"
                   title="Remove"
                 >
                   ✕
@@ -260,7 +260,7 @@ function AssignmentsEditor({
                     }
                   }}
                   disabled={!addingMemberId || !addingHours || upsertMut.isPending}
-                  className="rounded-lg bg-indigo-600 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-indigo-700 disabled:opacity-50"
+                  className="rounded-lg bg-indigo-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-indigo-700 disabled:opacity-50"
                 >
                   Add
                 </button>
@@ -270,7 +270,7 @@ function AssignmentsEditor({
         )}
 
         {projectMembers.length === 0 && task.assignments.length === 0 && (
-          <p className="text-xs text-slate-400 italic">No project members — assign via Project settings.</p>
+          <p className="text-xs text-slate-500 italic">No project members — assign via Project settings.</p>
         )}
       </div>
     </div>
@@ -520,7 +520,7 @@ export function TaskDetailDrawer({ boardId, workspaceId }: Props) {
                 });
                 if (ok) deleteMutation.mutate();
               }}
-              className="rounded p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-500"
+              className="rounded p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-500"
               title="Delete task"
             >
               <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -528,7 +528,7 @@ export function TaskDetailDrawer({ boardId, workspaceId }: Props) {
                   d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
               </svg>
             </button>
-            <button onClick={closeTask} className="rounded p-1.5 text-slate-400 hover:bg-slate-100" aria-label="Close">
+            <button onClick={closeTask} className="rounded p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Close">
               <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
@@ -585,7 +585,7 @@ export function TaskDetailDrawer({ boardId, workspaceId }: Props) {
                 <label className={labelCls}>List</label>
                 <p className="mt-1 text-sm text-slate-600">
                   {listName || '—'}
-                  <span className="ml-2 text-xs text-slate-400">(drag card to change)</span>
+                  <span className="ml-2 text-xs text-slate-500">(drag card to change)</span>
                 </p>
               </div>
 
@@ -627,8 +627,8 @@ export function TaskDetailDrawer({ boardId, workspaceId }: Props) {
               <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 block">Blocked Status</span>
-                    <span className="text-[11px] text-slate-400">Mark this task as blocked / impeded</span>
+                    <span className="text-xs font-medium text-slate-500 block">Blocked Status</span>
+                    <span className="text-[11px] text-slate-500">Mark this task as blocked / impeded</span>
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer select-none">
                     <input 
@@ -743,7 +743,7 @@ export function TaskDetailDrawer({ boardId, workspaceId }: Props) {
                           <span className="font-medium text-slate-700">{entry.actor.name} </span>
                           {describeActivity(entry)}
                         </div>
-                        <span className="flex-shrink-0 text-slate-400">{timeAgo(entry.createdAt)}</span>
+                        <span className="flex-shrink-0 text-slate-500">{timeAgo(entry.createdAt)}</span>
                       </li>
                     ))}
                   </ol>

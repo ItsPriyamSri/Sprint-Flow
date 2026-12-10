@@ -162,7 +162,7 @@ function StepBasics({
               ))}
             </select>
           ) : (
-            <span className="text-xs text-slate-400">All workspace members added</span>
+            <span className="text-xs text-slate-500">All workspace members added</span>
           )}
         </div>
         <div className="space-y-2">
@@ -172,13 +172,13 @@ function StepBasics({
                 {m.userId === currentUserId ? (
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-medium text-slate-800">{m.name}</span>
-                    <span className="text-xs text-slate-400">{m.email}</span>
-                    <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-bold text-indigo-600">You</span>
+                    <span className="text-xs text-slate-500">{m.email}</span>
+                    <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-[11px] font-bold text-indigo-600">You</span>
                   </div>
                 ) : (
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-medium text-slate-800">{m.name}</span>
-                    {m.email && <span className="text-xs text-slate-400">{m.email}</span>}
+                    {m.email && <span className="text-xs text-slate-500">{m.email}</span>}
                   </div>
                 )}
               </div>
@@ -198,10 +198,10 @@ function StepBasics({
                   onChange={(e) => updateMember(idx, { hoursPerDay: parseFloat(e.target.value) || 6 })}
                   className="w-14 rounded border border-slate-200 px-1.5 py-1 text-xs focus:outline-none"
                 />
-                <span className="text-xs text-slate-400">h/day</span>
+                <span className="text-xs text-slate-500">h/day</span>
               </div>
               {m.userId !== currentUserId && (
-                <button onClick={() => removeMember(idx)} className="text-slate-300 hover:text-red-500">
+                <button onClick={() => removeMember(idx)} className="text-slate-400 hover:text-red-500">
                   <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                   </svg>
@@ -210,7 +210,7 @@ function StepBasics({
             </div>
           ))}
         </div>
-        <p className="mt-2 text-xs text-slate-400">
+        <p className="mt-2 text-xs text-slate-500">
           Add existing workspace members from the dropdown. Invite new users from workspace settings first.
         </p>
       </div>
@@ -382,7 +382,7 @@ function StepReleases({ state, update }: { state: WizardState; update: (patch: P
               </>
             )}
             {!s.releaseMilestone && (
-              <span className="text-xs text-slate-300 italic">Not a release</span>
+              <span className="text-xs text-slate-500 italic">Not a release</span>
             )}
           </div>
         ))}
@@ -406,15 +406,15 @@ function StepReview({ state }: { state: WizardState }) {
         <div className="grid grid-cols-3 gap-4 pt-1">
           <div className="rounded-lg bg-white border border-slate-200 p-3 text-center">
             <p className="text-2xl font-bold text-slate-900">{state.sprints.length}</p>
-            <p className="text-xs text-slate-400">sprints</p>
+            <p className="text-xs text-slate-500">sprints</p>
           </div>
           <div className="rounded-lg bg-white border border-slate-200 p-3 text-center">
             <p className="text-2xl font-bold text-slate-900">{weeklyBudget}h</p>
-            <p className="text-xs text-slate-400">budget/week</p>
+            <p className="text-xs text-slate-500">budget/week</p>
           </div>
           <div className="rounded-lg bg-white border border-slate-200 p-3 text-center">
             <p className="text-2xl font-bold text-slate-900">{releases.length}</p>
-            <p className="text-xs text-slate-400">releases</p>
+            <p className="text-xs text-slate-500">releases</p>
           </div>
         </div>
         {firstRelease?.releaseDate && (
@@ -429,11 +429,11 @@ function StepReview({ state }: { state: WizardState }) {
         <div className="space-y-1">
           {state.members.map((m, i) => (
             <div key={i} className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-100 text-[10px] font-bold text-indigo-700">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-100 text-[11px] font-bold text-indigo-700">
                 {m.name.slice(0, 2).toUpperCase()}
               </span>
               <span className="flex-1 text-sm text-slate-700">{m.name || 'Unnamed'}</span>
-              <span className="text-xs text-slate-400">{m.role}</span>
+              <span className="text-xs text-slate-500">{m.role}</span>
               <span className="font-mono text-xs text-slate-500">{m.hoursPerDay}h/day</span>
             </div>
           ))}
@@ -447,13 +447,13 @@ function StepReview({ state }: { state: WizardState }) {
             <div key={i} className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2">
               <span className="text-sm font-medium text-slate-700">{s.name}</span>
               {s.releaseMilestone && (
-                <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-bold text-indigo-600">
+                <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-[11px] font-bold text-indigo-600">
                   {s.releaseLabel || 'Release'}
                 </span>
               )}
-              {s.goal && <span className="flex-1 truncate text-xs text-slate-400">{s.goal}</span>}
+              {s.goal && <span className="flex-1 truncate text-xs text-slate-500">{s.goal}</span>}
               {(s.startDate || s.endDate) && (
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-500">
                   {s.startDate || '?'} → {s.endDate || '?'}
                 </span>
               )}
@@ -552,12 +552,12 @@ export default function OnboardingPage() {
                     ? 'bg-indigo-600 text-white'
                     : step > s.id
                     ? 'bg-indigo-100 text-indigo-700'
-                    : 'bg-slate-200 text-slate-400'
+                    : 'bg-slate-200 text-slate-500'
                 }`}
               >
                 {step > s.id ? '✓' : s.id}
               </div>
-              <span className={`text-xs ${step === s.id ? 'font-medium text-slate-800' : 'text-slate-400'}`}>
+              <span className={`text-xs ${step === s.id ? 'font-medium text-slate-800' : 'text-slate-500'}`}>
                 {s.label}
               </span>
               {i < STEPS.length - 1 && <div className="h-px w-6 bg-slate-200" />}
@@ -565,7 +565,7 @@ export default function OnboardingPage() {
           ))}
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
           <h2 className="mb-5 text-lg font-bold text-slate-900">
             {STEPS[step - 1]?.label}
           </h2>

@@ -277,7 +277,7 @@ export function Board({ boardId }: Props) {
     return (
       <div className="flex h-full min-h-0 flex-col">
         {topBar}
-        <div className="flex flex-1 items-center justify-center text-slate-400">
+        <div className="flex flex-1 items-center justify-center text-slate-500">
           Failed to load board — check that the API is running and you are logged in.
         </div>
       </div>
@@ -376,7 +376,7 @@ export function Board({ boardId }: Props) {
             ) : (
               <button
                 onClick={() => setAddingCol(true)}
-                className="flex w-full items-center gap-2 rounded-xl border border-dashed border-slate-300 bg-white/50 px-4 py-3 text-sm text-slate-400 hover:border-indigo-300 hover:bg-white hover:text-indigo-500"
+                className="flex w-full items-center gap-2 rounded-xl border border-dashed border-slate-300 bg-white/50 px-4 py-3 text-sm text-slate-500 hover:border-indigo-300 hover:bg-white hover:text-indigo-500"
               >
                 <span className="text-lg">+</span> Add column
               </button>
@@ -390,7 +390,7 @@ export function Board({ boardId }: Props) {
           {activeDragColumn && (
             <div className="w-[17rem] rotate-2 rounded-xl border border-indigo-300 bg-white/80 p-3 shadow-xl ring-2 ring-indigo-200 opacity-90">
               <p className="text-sm font-semibold text-slate-700">{activeDragColumn.name}</p>
-              <p className="text-xs text-slate-400">{activeDragColumn.tasks.length} tasks</p>
+              <p className="text-xs text-slate-500">{activeDragColumn.tasks.length} tasks</p>
             </div>
           )}
         </DragOverlay>

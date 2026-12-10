@@ -16,10 +16,10 @@ export function StatusBadge({ status }: { status: string }) {
   const styles = statusStyles[resolved];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${styles.badge}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${styles.badge}`}
     >
       {resolved === 'ACTIVE' && (
-        <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-indigo-500 motion-safe:animate-pulse" />
+        <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-indigo-500" />
       )}
       {resolved}
     </span>

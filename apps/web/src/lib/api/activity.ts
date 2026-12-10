@@ -34,6 +34,13 @@ function taskTitle(entry: ActivityEntry): string {
   return t ? `"${String(t)}"` : 'a task';
 }
 
+function sprintName(entry: ActivityEntry): string {
+  const n =
+    (entry.diff?.after as Record<string, unknown> | undefined)?.['name'] ??
+    (entry.diff?.before as Record<string, unknown> | undefined)?.['name'];
+  return n ? `sprint "${String(n)}"` : 'a sprint';
+}
+
 // Human-readable description for each action type.
 export function describeActivity(entry: ActivityEntry): string {
   const d = entry.diff;
@@ -59,8 +66,8 @@ export function describeActivity(entry: ActivityEntry): string {
     case 'TASK_UNBLOCKED': return 'unblocked a task';
     case 'IMPORT_COMMITTED': return `imported ${d?.committed ?? 0} tasks`;
     case 'IMPORT_ROLLED_BACK': return `rolled back import (${d?.deletedTasks ?? 0} tasks removed)`;
-    case 'SPRINT_CREATED':  return 'created a sprint';
-    case 'SPRINT_UPDATED':  return 'updated a sprint';
+    case 'SPRINT_CREATED':  return `created ${sprintName(entry)}`;
+    case 'SPRINT_UPDATED':  return `updated ${sprintName(entry)}`;
     case 'COLUMN_ADDED':    return 'added a board column';
     case 'COLUMN_REORDERED':return 'reordered board columns';
     case 'PROJECT_CREATED': return 'created a project';

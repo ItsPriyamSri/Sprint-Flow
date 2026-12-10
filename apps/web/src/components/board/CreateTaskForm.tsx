@@ -58,7 +58,7 @@ export function CreateTaskForm({ columnId, boardId, workspaceId }: Props) {
     return (
       <button
         onClick={() => setOpen(true)}
-        className="mt-2 flex w-full items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+        className="mt-2 flex w-full items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-slate-500 hover:bg-slate-100 hover:text-slate-600"
       >
         <span className="text-lg leading-none">+</span> Add task
       </button>

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { createEpic, updateEpic, deleteEpic } from '@/lib/api/projects';
-import { Button, Spinner } from '@sprintflow/ui';
+import { Button } from '@sprintflow/ui';
 import type { EpicDto } from '@sprintflow/shared';
 import { invalidateProjectScopedQueries } from '@/lib/queryInvalidation';
 
@@ -121,7 +121,7 @@ export function EpicFormModal({ isOpen, onClose, projectId, epic = null, onSucce
         onClick={onClose}
       />
 
-      <div className="relative w-full max-w-md transform overflow-hidden rounded-2xl bg-white p-6 shadow-2xl transition-all duration-300 border border-slate-100">
+      <div className="relative w-full max-w-md transform overflow-hidden rounded-xl bg-white p-6 shadow-2xl transition-all duration-300 border border-slate-100">
         <div className="flex items-center justify-between border-b border-slate-100 pb-4">
           <h3 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
             <span className="flex h-5 w-5 items-center justify-center rounded-md text-xs" style={{ backgroundColor: color }}>
@@ -132,7 +132,7 @@ export function EpicFormModal({ isOpen, onClose, projectId, epic = null, onSucce
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-1 text-slate-400 hover:bg-slate-50 hover:text-slate-600 transition-colors"
+            className="rounded-full p-1 text-slate-500 hover:bg-slate-50 hover:text-slate-600 transition-colors"
           >
             <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -151,7 +151,7 @@ export function EpicFormModal({ isOpen, onClose, projectId, epic = null, onSucce
           )}
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
+            <label className="block text-xs font-medium text-slate-500 mb-1">
               Epic Name *
             </label>
             <input
@@ -165,7 +165,7 @@ export function EpicFormModal({ isOpen, onClose, projectId, epic = null, onSucce
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+            <label className="block text-xs font-medium text-slate-500 mb-2">
               Color
             </label>
             <div className="grid grid-cols-8 gap-2 mb-3">
@@ -250,13 +250,11 @@ export function EpicFormModal({ isOpen, onClose, projectId, epic = null, onSucce
             <Button
               type="submit"
               disabled={loading || !name.trim()}
-              className="relative rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-sm font-medium text-white shadow-md shadow-indigo-200 hover:from-indigo-700 hover:to-violet-700 transition-all flex items-center justify-center min-w-[100px]"
+              loading={loading}
+              className="min-w-[100px]"
             >
               {loading ? (
-                <div className="flex items-center gap-1.5">
-                  <Spinner className="h-4 w-4 text-white" />
-                  Saving…
-                </div>
+                'Saving…'
               ) : isEdit ? (
                 'Save Epic'
               ) : (

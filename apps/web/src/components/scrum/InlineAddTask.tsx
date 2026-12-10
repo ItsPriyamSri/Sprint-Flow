@@ -88,7 +88,7 @@ export function InlineAddTask({ sprintId, epicId, workspaceId, projectId, member
               key={p}
               type="button"
               onClick={() => setPriority(p)}
-              className={`rounded px-1.5 py-0.5 text-[10px] font-bold transition-colors ${
+              className={`rounded px-1.5 py-0.5 text-[11px] font-bold transition-colors ${
                 priority === p
                   ? p === 'P0' ? 'bg-red-500 text-white' : p === 'P1' ? 'bg-amber-400 text-white' : 'bg-slate-500 text-white'
                   : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
@@ -134,7 +134,7 @@ export function InlineAddTask({ sprintId, epicId, workspaceId, projectId, member
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-md px-2 py-1 text-xs text-slate-400 hover:bg-slate-100"
+            className="rounded-md px-2 py-1 text-xs text-slate-500 hover:bg-slate-100"
           >
             Cancel
           </button>

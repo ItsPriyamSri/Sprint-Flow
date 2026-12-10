@@ -88,7 +88,7 @@ export function ConfirmDialog() {
 
         {typedToken && (
           <div className="mt-5 rounded-lg border border-rose-100 bg-rose-50/60 p-4">
-            <label htmlFor="confirm-typed-input" className="block text-xs font-semibold uppercase tracking-wider text-rose-800">
+            <label htmlFor="confirm-typed-input" className="block text-xs font-medium text-rose-800">
               Type <span className="font-mono normal-case">{typedToken}</span> to confirm
             </label>
             <input

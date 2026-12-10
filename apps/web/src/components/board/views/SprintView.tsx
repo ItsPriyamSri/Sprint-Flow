@@ -73,30 +73,30 @@ export function SprintView({ board }: Props) {
                       {task.title}
                     </p>
                     {task.priority && (
-                      <span className={`flex-shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium ${PRIORITY_COLORS[task.priority]}`}>
+                      <span className={`flex-shrink-0 rounded px-1.5 py-0.5 text-[11px] font-medium ${PRIORITY_COLORS[task.priority]}`}>
                         {task.priority}
                       </span>
                     )}
                   </div>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {task.externalId && (
-                      <span className="font-mono text-[10px] text-slate-400">#{task.externalId}</span>
+                      <span className="font-mono text-[11px] text-slate-500">#{task.externalId}</span>
                     )}
-                    <span className="rounded bg-slate-50 px-1.5 py-0.5 text-[10px] text-slate-500">
+                    <span className="rounded bg-slate-50 px-1.5 py-0.5 text-[11px] text-slate-500">
                       {columnLabelForTask(board, task)}
                     </span>
                     {task.epicName && (
-                      <span className="rounded bg-purple-50 px-1.5 py-0.5 text-[10px] text-purple-600">
+                      <span className="rounded bg-purple-50 px-1.5 py-0.5 text-[11px] text-purple-600">
                         {task.epicName}
                       </span>
                     )}
                   </div>
                   {task.assignments && task.assignments.length > 0 && (
                     <div className="mt-2 flex items-center gap-1">
-                      <div className="flex h-4 w-4 items-center justify-center rounded-full bg-indigo-100 text-[8px] font-bold text-indigo-700">
+                      <div className="flex h-4 w-4 items-center justify-center rounded-full bg-indigo-100 text-[11px] font-bold text-indigo-700">
                         {task.assignments[0]!.memberName.slice(0, 2).toUpperCase()}
                       </div>
-                      <span className="text-[10px] text-slate-400">{task.assignments[0]!.memberName}</span>
+                      <span className="text-[11px] text-slate-500">{task.assignments[0]!.memberName}</span>
                     </div>
                   )}
                 </button>
@@ -111,7 +111,7 @@ export function SprintView({ board }: Props) {
 
 function EmptyState({ message }: { message: string }) {
   return (
-    <div className="flex h-64 items-center justify-center text-slate-400">
+    <div className="flex h-64 items-center justify-center text-slate-500">
       {message}
     </div>
   );

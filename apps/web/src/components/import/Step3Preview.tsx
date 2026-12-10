@@ -16,7 +16,7 @@ const NOTE_STYLES = {
     trigger:
       'border-yellow-300/90 bg-yellow-50/80 text-yellow-800 hover:border-yellow-400 hover:bg-yellow-100 hover:shadow-sm hover:shadow-yellow-100',
     tooltip: 'border-yellow-200 bg-yellow-50 text-yellow-900',
-    icon: 'text-yellow-600',
+    icon: 'text-yellow-700',
   },
   ERROR: {
     trigger:
@@ -66,7 +66,7 @@ function RowValidationStatus({ row }: { row: ImportRow }) {
             type="button"
             aria-describedby={tooltipId}
             aria-label={`${noteLabel}: hover or focus for details`}
-            className={`inline-flex cursor-help items-center gap-1 rounded-md border border-dashed px-1.5 py-0.5 text-[10px] font-medium transition-all duration-200 ease-out hover:scale-[1.03] active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-1 group-hover/note:scale-[1.03] ${noteStyle.trigger}`}
+            className={`inline-flex cursor-help items-center gap-1 rounded-md border border-dashed px-1.5 py-0.5 text-[11px] font-medium transition-all duration-200 ease-out hover:scale-[1.03] active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-1 group-hover/note:scale-[1.03] ${noteStyle.trigger}`}
           >
             <span
               className={`inline-block transition-transform duration-200 group-hover/note:rotate-12 group-hover/note:scale-110 group-focus-visible/note:rotate-12 group-focus-visible/note:scale-110 ${noteStyle.icon}`}
@@ -76,7 +76,7 @@ function RowValidationStatus({ row }: { row: ImportRow }) {
             </span>
             <span>{noteLabel}</span>
             <span
-              className={`text-[9px] opacity-60 transition-all duration-200 group-hover/note:translate-x-0.5 group-hover/note:opacity-100 group-focus-visible/note:translate-x-0.5 group-focus-visible/note:opacity-100 validation-hint-nudge ${noteStyle.icon}`}
+              className={`text-[11px] opacity-60 transition-all duration-200 group-hover/note:translate-x-0.5 group-hover/note:opacity-100 focus-visible:opacity-100 group-focus-visible/note:translate-x-0.5 group-focus-visible/note:opacity-100 validation-hint-nudge ${noteStyle.icon}`}
               aria-hidden
             >
               →
@@ -86,9 +86,9 @@ function RowValidationStatus({ row }: { row: ImportRow }) {
           <div
             id={tooltipId}
             role="tooltip"
-            className={`pointer-events-none invisible absolute bottom-[calc(100%+6px)] left-0 z-30 w-64 rounded-lg border px-3 py-2 text-[11px] leading-snug shadow-lg opacity-0 transition-[visibility,opacity,transform] duration-200 ease-out group-hover/note:visible group-hover/note:opacity-100 group-hover/note:validation-tooltip-in group-focus-within/note:visible group-focus-within/note:opacity-100 group-focus-within/note:validation-tooltip-in ${noteStyle.tooltip}`}
+            className={`pointer-events-none invisible absolute bottom-[calc(100%+6px)] left-0 z-30 w-64 rounded-lg border px-3 py-2 text-[11px] leading-snug shadow-lg opacity-0 transition-[visibility,opacity,transform] duration-200 ease-out group-hover/note:visible group-hover/note:opacity-100 focus-visible:opacity-100 group-hover/note:validation-tooltip-in group-focus-within/note:visible group-focus-within/note:opacity-100 group-focus-within/note:validation-tooltip-in ${noteStyle.tooltip}`}
           >
-            <p className="mb-1 text-[9px] font-semibold uppercase tracking-wide opacity-70">
+            <p className="mb-1 text-xs font-medium opacity-70">
               Validation details
             </p>
             <ul className="space-y-1">
@@ -218,7 +218,7 @@ export function Step3Preview({
 
       {/* Project target */}
       <div className={`rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3 ${aiMode ? 'hidden' : ''}`}>
-        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Import destination</p>
+        <p className="text-xs font-medium text-slate-500">Import destination</p>
         <div className="flex gap-2">
           <button
             type="button"
@@ -233,7 +233,7 @@ export function Step3Preview({
             {targetProjectName ? (
               <span>Use <span className="font-semibold">{targetProjectName}</span></span>
             ) : (
-              <span className="text-slate-400">No existing project</span>
+              <span className="text-slate-500">No existing project</span>
             )}
           </button>
           <button
@@ -268,8 +268,8 @@ export function Step3Preview({
         <div className="grid grid-cols-4 gap-3">
           {[
             { label: 'Total rows', value: stats.total, color: 'text-slate-700' },
-            { label: 'Valid', value: stats.valid, color: 'text-green-600' },
-            { label: 'Warnings', value: stats.warnings, color: 'text-yellow-600' },
+            { label: 'Valid', value: stats.valid, color: 'text-green-700' },
+            { label: 'Warnings', value: stats.warnings, color: 'text-yellow-700' },
             { label: 'Errors', value: stats.errors, color: 'text-red-600' },
           ].map((s) => (
             <div key={s.label} className="rounded-lg border border-slate-200 bg-white px-4 py-3">
@@ -314,7 +314,7 @@ export function Step3Preview({
               <th className="px-3 py-2">
                 <span>Status</span>
                 {(stats?.warnings ?? 0) + (stats?.errors ?? 0) > 0 && (
-                  <span className="mt-0.5 block text-[10px] font-normal text-slate-400">
+                  <span className="mt-0.5 block text-[11px] font-normal text-slate-500">
                     Hover notes for details
                   </span>
                 )}
@@ -330,7 +330,7 @@ export function Step3Preview({
           <tbody className="divide-y divide-slate-100 bg-white">
             {displayRows.length === 0 ? (
               <tr>
-                <td colSpan={8} className="py-8 text-center text-slate-400">
+                <td colSpan={8} className="py-8 text-center text-slate-500">
                   No rows match this filter
                 </td>
               </tr>
@@ -339,7 +339,7 @@ export function Step3Preview({
                 const n = row.normalized as Record<string, unknown>;
                 return (
                   <tr key={row.id} className="hover:bg-slate-50">
-                    <td className="px-3 py-2 text-slate-400">{row.rowIndex + 1}</td>
+                    <td className="px-3 py-2 text-slate-500">{row.rowIndex + 1}</td>
                     <td className="px-3 py-2">
                       <RowValidationStatus row={row} />
                     </td>
@@ -348,7 +348,7 @@ export function Step3Preview({
                     <td className="px-3 py-2 text-slate-500">{String(n['sprintName'] ?? '')}</td>
                     <td className="px-3 py-2 text-slate-500">{String(n['ownerName'] ?? '')}</td>
                     <td className="px-3 py-2 text-slate-500">{String(n['priority'] ?? '')}</td>
-                    <td className="max-w-[140px] truncate px-3 py-2 text-slate-400">{String(n['notes'] ?? '')}</td>
+                    <td className="max-w-[140px] truncate px-3 py-2 text-slate-500">{String(n['notes'] ?? '')}</td>
                   </tr>
                 );
               })

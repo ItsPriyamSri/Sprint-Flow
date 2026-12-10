@@ -5,33 +5,20 @@ import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getActivity, describeActivity, timeAgo, type ActivityEntry } from '@/lib/api/activity';
 import Link from 'next/link';
+import { Button } from '@sprintflow/ui';
+import { PageHeader, PageMessage } from '@/components/ui/PageHeader';
 
-const ACTION_ICONS: Record<string, string> = {
-  TASK_CREATED: '✨',
-  TASK_DONE: '✅',
-  TASK_DELETED: '🗑️',
-  TASK_COMMENTED: '💬',
-  TASK_MOVED: '➡️',
-  TASK_UPDATED: '✏️',
-  TASK_BLOCKED: '🚫',
-  TASK_UNBLOCKED: '🔓',
-  TASK_DEFERRED: '⏸️',
-  IMPORT_COMMITTED: '📤',
-  IMPORT_ROLLED_BACK: '↩️',
-  SPRINT_CREATED: '📅',
-  SPRINT_UPDATED: '⚙️',
-  COLUMN_ADDED: '🧱',
-  COLUMN_REORDERED: '↕️',
-  PROJECT_CREATED: '🚀',
-};
-
-const ACTION_BG_CLASSES: Record<string, string> = {
-  TASK_DONE: 'bg-emerald-50/25 border-emerald-100 hover:border-emerald-200 shadow-[0_4px_12px_rgba(16,185,129,0.02)]',
-  TASK_BLOCKED: 'bg-rose-50/40 border-rose-100 hover:border-rose-200 shadow-[0_4px_12px_rgba(244,63,94,0.015)]',
-  TASK_UNBLOCKED: 'bg-emerald-50/20 border-emerald-100 hover:border-emerald-200 shadow-[0_4px_12px_rgba(16,185,129,0.015)]',
-  TASK_CREATED: 'bg-indigo-50/10 border-indigo-100 hover:border-indigo-200',
-  IMPORT_COMMITTED: 'bg-teal-50/15 border-teal-100 hover:border-teal-200',
-  PROJECT_CREATED: 'bg-violet-50/15 border-violet-100 hover:border-violet-200',
+// Dot colour per action: green = progress, red = blockers/removals, indigo = structure.
+const ACTION_TONE: Record<string, string> = {
+  TASK_DONE: 'bg-emerald-500',
+  TASK_UNBLOCKED: 'bg-emerald-500',
+  TASK_BLOCKED: 'bg-red-500',
+  TASK_DELETED: 'bg-red-500',
+  IMPORT_ROLLED_BACK: 'bg-red-500',
+  TASK_CREATED: 'bg-indigo-500',
+  IMPORT_COMMITTED: 'bg-indigo-500',
+  SPRINT_CREATED: 'bg-indigo-500',
+  PROJECT_CREATED: 'bg-indigo-500',
 };
 
 function initials(name: string): string {
@@ -45,12 +32,12 @@ function initials(name: string): string {
 }
 
 const AVATAR_BG_COLORS = [
-  'bg-indigo-100 text-indigo-700 border-indigo-200',
-  'bg-emerald-100 text-emerald-700 border-emerald-200',
-  'bg-amber-100 text-amber-700 border-amber-200',
-  'bg-rose-100 text-rose-700 border-rose-200',
-  'bg-pink-100 text-pink-700 border-pink-200',
-  'bg-teal-100 text-teal-700 border-teal-200',
+  'bg-indigo-100 text-indigo-800',
+  'bg-emerald-100 text-emerald-800',
+  'bg-amber-100 text-amber-800',
+  'bg-rose-100 text-rose-800',
+  'bg-sky-100 text-sky-800',
+  'bg-violet-100 text-violet-800',
 ];
 
 function getAvatarBgColor(id: string): string {
@@ -114,135 +101,90 @@ export default function ActivityPage() {
   const hasMore = olderEntries.length > 0 ? !!olderPageData?.nextCursor : !!firstPageData?.nextCursor;
 
   if (!workspaceId) {
-    return (
-      <div className="flex flex-1 flex-col items-center justify-center bg-slate-50/50 p-6 text-center">
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white shadow-md border border-slate-200/60 mb-4 animate-pulse">
-          <span className="text-2xl">⚡</span>
-        </div>
-        <p className="text-base font-bold text-slate-800">Select workspace</p>
-        <p className="text-xs text-slate-400 mt-1">Select a workspace in the sidebar switcher to view logs.</p>
-      </div>
-    );
+    return <PageMessage title="No team selected">Pick a team in the sidebar to see its activity.</PageMessage>;
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-slate-50/30">
-      {/* Header */}
-      <div className="relative overflow-hidden border-b border-slate-200/80 bg-white px-8 py-6 shadow-sm">
-        <div className="absolute right-0 top-0 -mr-16 -mt-16 h-64 w-64 rounded-full bg-indigo-50/30 blur-3xl" />
-        <div className="relative flex flex-col gap-1.5">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-indigo-600">
-            <span className="flex h-2 w-2 rounded-full bg-indigo-500 animate-pulse" />
-            Audit trail
-          </div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">Workspace Activity</h1>
-          <p className="text-xs text-slate-500 max-w-xl leading-relaxed">
-            A chronological audit feed tracking all project creation, task movements, blocker changes, and comments inside this workspace.
-          </p>
-        </div>
-      </div>
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+      <PageHeader
+        title="Activity"
+        description="Everything that changed in this team: tasks, sprints, imports and blockers. Refreshes every 30 seconds."
+      />
 
-      <div className="mx-auto w-full max-w-3xl flex-1 px-8 py-10">
+      <div className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6">
         {isLoading ? (
-          <div className="space-y-6">
-            {[...Array(6)].map((_, i) => (
-              <div key={i} className="flex gap-4 animate-pulse">
-                <div className="h-8 w-8 rounded-full bg-slate-200 flex-shrink-0" />
+          <div className="space-y-3" aria-busy="true" aria-label="Loading activity">
+            {[...Array(8)].map((_, i) => (
+              <div key={i} className="flex gap-3 animate-pulse">
+                <div className="h-7 w-7 flex-shrink-0 rounded-full bg-slate-200" />
                 <div className="flex-1 space-y-2 py-1">
+                  <div className="h-3 w-2/3 rounded bg-slate-200" />
                   <div className="h-3 w-1/4 rounded bg-slate-200" />
-                  <div className="h-16 rounded-xl bg-slate-200" />
                 </div>
               </div>
             ))}
           </div>
         ) : isError ? (
-          <div className="flex flex-col items-center justify-center py-16 text-center bg-white rounded-2xl border border-slate-200/80 shadow-sm">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-red-50 text-red-500 border border-red-100 mb-3">
-              <span className="text-lg">⚠️</span>
-            </div>
-            <p className="text-sm font-bold text-slate-800">Failed to load activity logs</p>
-            <p className="text-xs text-slate-400 mt-1">Please check your connection and try again.</p>
-          </div>
+          <PageMessage tone="error" title="Couldn't load activity">
+            Check your connection and refresh the page.
+          </PageMessage>
         ) : allEntries.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-3 py-24 text-center bg-white rounded-2xl border border-slate-200/80 shadow-sm">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-50 border border-slate-100">
-              <svg className="h-7 w-7 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-                  d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-            <p className="text-sm font-bold text-slate-700 mt-1">No activity logged yet</p>
-            <p className="max-w-xs text-xs text-slate-400 leading-normal">
-              Changes to board tasks, column orders, active sprints, or workbook imports will automatically populate this audit timeline.
-            </p>
-          </div>
+          <PageMessage title="No activity yet">
+            Task moves, sprint changes, blockers and imports will show up here as your team works.
+          </PageMessage>
         ) : (
-          <div className="relative border-l-2 border-slate-200/80 ml-6 pl-8 space-y-6">
-            {allEntries.map((entry) => {
-              const icon = ACTION_ICONS[entry.action] ?? '•';
-              const isTask = entry.entityType.toLowerCase() === 'task';
-              const isSprint = entry.entityType.toLowerCase() === 'sprint';
-              const cardClass = ACTION_BG_CLASSES[entry.action] ?? 'bg-white border-slate-200/70 hover:border-slate-300 hover:shadow-[0_8px_30px_rgb(0,0,0,0.02)]';
-
-              return (
-                <div key={entry.id} className="relative group/item">
-                  <span className="absolute -left-[45px] top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-white border border-slate-200 text-xs shadow-sm group-hover/item:border-indigo-400 group-hover/item:shadow-[0_0_12px_rgba(99,102,241,0.2)] transition-all duration-300 ease-out select-none">
-                    {icon}
-                  </span>
-
-                  <div className={`rounded-2xl border p-5 transition-all duration-300 ease-out ${cardClass} group-hover/item:-translate-y-0.5`}>
-                    <div className="flex items-center justify-between text-[11px] text-slate-400 mb-2 border-b border-slate-100/50 pb-2">
-                      <div className="flex items-center gap-2">
-                        <div className={`flex h-5 w-5 items-center justify-center rounded-full border text-[9px] font-bold shadow-sm ${getAvatarBgColor(entry.actor.id)}`}>
-                          {initials(entry.actor.name)}
-                        </div>
-                        <span className="font-bold text-slate-700">{entry.actor.name}</span>
+          <>
+            <ol className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+              {allEntries.map((entry) => {
+                const type = entry.entityType.toLowerCase();
+                const href = type === 'task' ? '/board' : type === 'sprint' ? `/sprints/${entry.entityId}` : null;
+                return (
+                  <li key={entry.id} className="flex items-start gap-3 px-4 py-3">
+                    <div className="relative flex-shrink-0">
+                      <div
+                        className={`flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-semibold ${getAvatarBgColor(entry.actor.id)}`}
+                        aria-hidden
+                      >
+                        {initials(entry.actor.name)}
                       </div>
-                      <span className="font-semibold text-slate-400/90">{timeAgo(entry.createdAt)}</span>
+                      <span
+                        className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-white ${
+                          ACTION_TONE[entry.action] ?? 'bg-slate-300'
+                        }`}
+                        aria-hidden
+                      />
                     </div>
-
-                    <p className="text-sm font-medium text-slate-700 leading-relaxed">
-                      {describeActivity(entry)}
-                    </p>
-
-                    {(isTask || isSprint) && (
-                      <div className="mt-3 flex justify-end">
-                        {isTask ? (
-                          <Link
-                            href="/board"
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 border border-indigo-100/50 px-2.5 py-1 text-xs font-bold text-indigo-600 hover:bg-indigo-100 hover:text-indigo-700 transition-all"
-                          >
-                            <span>View Tasks</span>
-                            <span className="text-[10px]">↗</span>
-                          </Link>
-                        ) : (
-                          <Link
-                            href="/sprints"
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 border border-indigo-100/50 px-2.5 py-1 text-xs font-bold text-indigo-600 hover:bg-indigo-100 hover:text-indigo-700 transition-all"
-                          >
-                            <span>View Sprints</span>
-                            <span className="text-[10px]">↗</span>
-                          </Link>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm text-slate-700">
+                        <span className="font-medium text-slate-900">{entry.actor.name}</span> {describeActivity(entry)}
+                      </p>
+                      <p className="mt-0.5 text-xs text-slate-500">
+                        <time dateTime={entry.createdAt} title={new Date(entry.createdAt).toLocaleString()}>
+                          {timeAgo(entry.createdAt)}
+                        </time>
+                        {href && (
+                          <>
+                            <span className="mx-1.5" aria-hidden>·</span>
+                            <Link href={href} className="font-medium text-indigo-700 hover:underline">
+                              {type === 'task' ? 'Open board' : 'Open sprint'}
+                            </Link>
+                          </>
                         )}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
 
             {hasMore && (
-              <div className="flex justify-center pt-6">
-                <button
-                  onClick={handleLoadMore}
-                  disabled={isLoadingMore}
-                  className="rounded-xl border border-slate-200/80 bg-white px-5 py-2.5 text-xs font-bold text-slate-600 shadow-sm hover:bg-slate-50 transition-all hover:text-slate-800 hover:border-slate-300 hover:shadow-md disabled:opacity-50"
-                >
+              <div className="flex justify-center pt-4">
+                <Button variant="secondary" size="sm" onClick={handleLoadMore} loading={isLoadingMore}>
                   {isLoadingMore ? 'Loading…' : 'Load older activity'}
-                </button>
+                </Button>
               </div>
             )}
-          </div>
+          </>
         )}
       </div>
     </div>

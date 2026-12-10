@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useProjectStore } from '@/store/project.store';
 import { getMyWork } from '@/lib/api/projects';
 import type { MyWorkDto, MyWorkTaskDto, MemberWorkSummaryDto } from '@sprintflow/shared';
+import { PageHeader, PageMessage } from '@/components/ui/PageHeader';
 
 // ─── Status derivation ────────────────────────────────────────────────────────
 
@@ -34,43 +35,43 @@ const PRIORITY_COLORS: Record<string, string> = {
 
 function TaskCard({ task }: { task: MyWorkTaskDto }) {
   const status = getColStatus(task);
-  const { label, dotCls, badgeCls, pulse } = STATUS_CONFIG[status];
+  const { label, dotCls, badgeCls } = STATUS_CONFIG[status];
 
   return (
     <div
       className={[
         'group flex flex-col rounded-xl border bg-white p-4 shadow-sm transition-all duration-200 hover:shadow-md hover:-translate-y-px',
         task.done   ? 'opacity-55' : '',
-        task.blocked ? 'border-rose-200 bg-rose-50/20 hover:border-rose-300' : 'border-slate-200/80 hover:border-indigo-200',
+        task.blocked ? 'border-rose-200 bg-rose-50/20 hover:border-rose-300' : 'border-slate-200 hover:border-indigo-200',
       ].join(' ')}
     >
       {/* Badge row */}
       <div className="flex flex-wrap items-center gap-1.5">
         {task.priority && (
-          <span className={`rounded border px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide ${PRIORITY_COLORS[task.priority] ?? ''}`}>
+          <span className={`rounded border px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${PRIORITY_COLORS[task.priority] ?? ''}`}>
             {task.priority}
           </span>
         )}
-        <span className={`flex items-center gap-1 rounded border px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide ${task.blocked ? 'bg-rose-50 text-rose-700 border-rose-200' : badgeCls}`}>
-          <span className={`h-1.5 w-1.5 rounded-full ${task.blocked ? 'bg-rose-500 animate-pulse' : dotCls} ${pulse && !task.blocked ? 'animate-pulse' : ''}`} />
+        <span className={`flex items-center gap-1 rounded border px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${task.blocked ? 'bg-rose-50 text-rose-700 border-rose-200' : badgeCls}`}>
+          <span className={`h-1.5 w-1.5 rounded-full ${task.blocked ? 'bg-rose-500' : dotCls}`} />
           {task.blocked ? 'Blocked' : label}
         </span>
         {task.sprintName && (
-          <span className="rounded border border-indigo-100 bg-indigo-50 px-1.5 py-0.5 text-[9px] font-semibold text-indigo-600">
+          <span className="rounded border border-indigo-100 bg-indigo-50 px-1.5 py-0.5 text-[11px] font-semibold text-indigo-600">
             {task.sprintName}
           </span>
         )}
       </div>
 
       {/* Title */}
-      <p className={`mt-2.5 text-sm font-semibold leading-snug line-clamp-2 flex-1 ${task.done ? 'line-through text-slate-400' : 'text-slate-800'}`}>
+      <p className={`mt-2.5 text-sm font-semibold leading-snug line-clamp-2 flex-1 ${task.done ? 'line-through text-slate-500' : 'text-slate-800'}`}>
         {task.title}
       </p>
 
       {/* Blocker reason */}
       {task.blocked && task.blockedReason && (
-        <div className="mt-2 rounded-lg border border-rose-100 bg-rose-50/40 px-2.5 py-1.5 text-[10px] leading-relaxed text-rose-700">
-          <span className="block font-extrabold uppercase tracking-wider text-[8px] text-rose-500 mb-0.5">Blocker</span>
+        <div className="mt-2 rounded-lg border border-rose-100 bg-rose-50/40 px-2.5 py-1.5 text-[11px] leading-relaxed text-rose-700">
+          <span className="block font-medium text-xs text-rose-500 mb-0.5">Blocker</span>
           {task.blockedReason}
         </div>
       )}
@@ -81,14 +82,14 @@ function TaskCard({ task }: { task: MyWorkTaskDto }) {
           {task.epicName ? (
             <>
               <span className="h-2 w-2 flex-shrink-0 rounded-full" style={{ backgroundColor: task.epicColor ?? '#6366f1' }} />
-              <span className="truncate text-[10px] font-medium text-slate-500">{task.epicName}</span>
+              <span className="truncate text-[11px] font-medium text-slate-500">{task.epicName}</span>
             </>
           ) : (
-            <span className="text-[10px] text-slate-300">No epic</span>
+            <span className="text-[11px] text-slate-500">No epic</span>
           )}
         </div>
         {task.myHours > 0 && (
-          <span className="flex-shrink-0 rounded border border-indigo-100/60 bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-600">
+          <span className="flex-shrink-0 rounded border border-indigo-100/60 bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-600">
             ~{task.dailyTarget}h/day
           </span>
         )}
@@ -124,8 +125,8 @@ function SectionHeader({
 
   return (
     <div className={`flex items-center gap-2 ${faded ? 'opacity-60' : ''}`}>
-      <h3 className={`text-xs font-extrabold uppercase tracking-widest ${accentCls[accent]}`}>{label}</h3>
-      <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${countCls[accent]}`}>{count}</span>
+      <h3 className={`text-xs font-bold uppercase ${accentCls[accent]}`}>{label}</h3>
+      <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${countCls[accent]}`}>{count}</span>
     </div>
   );
 }
@@ -146,7 +147,7 @@ function TaskSections({
   const done       = currentSprintTasks.filter((t) => t.done);
 
   if (currentSprintTasks.length === 0 && upcomingTasks.length === 0) {
-    return <p className="text-xs italic text-slate-400 py-4">No tasks assigned this sprint.</p>;
+    return <p className="text-xs italic text-slate-500 py-4">No tasks assigned this sprint.</p>;
   }
 
   const grid = 'grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4';
@@ -195,7 +196,7 @@ function TaskSections({
           <details className="group/done">
             <summary className="flex cursor-pointer list-none select-none items-center gap-2 hover:opacity-80">
               <SectionHeader label="Completed" count={done.length} accent="done" />
-              <svg className="h-3 w-3 text-slate-400 transition-transform group-open/done:rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="h-3 w-3 text-slate-500 transition-transform group-open/done:rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
               </svg>
             </summary>
@@ -220,24 +221,24 @@ function MemberWorkSection({ memberWork }: { memberWork: MemberWorkSummaryDto })
   const blocked = memberWork.currentSprintTasks.filter((t) => t.blocked && !t.done).length;
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
       {/* Member header */}
       <div className="flex items-center gap-4 border-b border-slate-100 bg-slate-50/40 px-6 py-4">
-        <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-sm font-extrabold text-white shadow-sm">
+        <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white shadow-sm">
           {initials}
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <p className="text-sm font-bold text-slate-900">{memberWork.member.name}</p>
-            <span className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-slate-500">
+            <span className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
               {memberWork.member.role}
             </span>
           </div>
-          <div className="mt-1 flex items-center gap-3 text-[10px] text-slate-500">
+          <div className="mt-1 flex items-center gap-3 text-[11px] text-slate-500">
             <span>{total} task{total !== 1 ? 's' : ''} this sprint</span>
             {inProgress > 0 && (
               <span className="flex items-center gap-1 font-semibold text-blue-600">
-                <span className="h-1.5 w-1.5 rounded-full bg-blue-500 animate-pulse" />
+                <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
                 {inProgress} in progress
               </span>
             )}
@@ -250,7 +251,7 @@ function MemberWorkSection({ memberWork }: { memberWork: MemberWorkSummaryDto })
           <div className="flex flex-shrink-0 items-center gap-3">
             <div className="text-right">
               <p className="text-xs font-bold text-slate-800">{doneCount}/{total}</p>
-              <p className="text-[10px] font-medium text-slate-400">done</p>
+              <p className="text-[11px] font-medium text-slate-500">done</p>
             </div>
             <div className="relative h-11 w-11">
               <svg className="h-full w-full -rotate-90" viewBox="0 0 44 44">
@@ -264,7 +265,7 @@ function MemberWorkSection({ memberWork }: { memberWork: MemberWorkSummaryDto })
                   strokeLinecap="round"
                 />
               </svg>
-              <span className="absolute inset-0 flex items-center justify-center text-[10px] font-extrabold text-indigo-600">
+              <span className="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-indigo-600">
                 {rate}%
               </span>
             </div>
@@ -318,84 +319,67 @@ function MyWorkContent({ data }: { data: MyWorkDto }) {
   const myBlocked    = data.currentSprintTasks.filter((t) => t.blocked && !t.done).length;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-slate-50/30">
-      {/* ── Header ── */}
-      <div className="sticky top-0 z-10 border-b border-slate-200/80 bg-white/95 px-8 py-4 shadow-sm backdrop-blur-sm">
-        <div className="flex items-center justify-between gap-4">
-          {/* Left: identity */}
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-sm font-extrabold text-white shadow-sm">
-              {(data.member.name || 'MY').slice(0, 2).toUpperCase()}
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h1 className="text-base font-black tracking-tight text-slate-900">
-                  {isLead ? 'Team Work' : 'My Work'}
-                </h1>
-                {isLead && (
-                  <span className="flex-shrink-0 rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-indigo-600">
-                    Lead
-                  </span>
-                )}
-              </div>
-              {data.currentSprint && (
-                <p className="truncate text-xs text-slate-500">
-                  <span className="font-semibold text-slate-700">{data.currentSprint.name}</span>
-                  <span className="mx-1.5 text-slate-300">·</span>
-                  <span className="text-indigo-600">{data.daysRemaining}d left</span>
-                </p>
-              )}
-            </div>
-          </div>
-
-          {/* Right: stats row */}
-          <div className="flex flex-shrink-0 items-center gap-3">
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+      <PageHeader
+        title="My Work"
+        meta={
+          isLead && (
+            <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700">Team view</span>
+          )
+        }
+        description={
+          data.currentSprint && (
+            <>
+              <span className="font-medium text-slate-700">{data.currentSprint.name}</span>
+              <span className="mx-1.5 text-slate-400" aria-hidden>·</span>
+              {data.daysRemaining}d left
+            </>
+          )
+        }
+        actions={
+          <>
             {!isLead && myInProgress > 0 && (
-              <div className="hidden items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1.5 sm:flex">
-                <span className="h-1.5 w-1.5 rounded-full bg-blue-500 animate-pulse" />
-                <span className="text-xs font-bold text-blue-700">{myInProgress} active</span>
-              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-2.5 py-1.5 text-xs font-semibold text-blue-700">
+                <span className="h-1.5 w-1.5 rounded-full bg-blue-500" aria-hidden />
+                {myInProgress} active
+              </span>
             )}
             {!isLead && myBlocked > 0 && (
-              <div className="hidden items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 sm:flex">
-                <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
-                <span className="text-xs font-bold text-rose-700">{myBlocked} blocked</span>
-              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-lg bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700">
+                <span className="h-1.5 w-1.5 rounded-full bg-rose-500" aria-hidden />
+                {myBlocked} blocked
+              </span>
             )}
             {displayTotal > 0 && (
-              <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-                <div className="relative h-9 w-9 flex-shrink-0">
-                  <svg className="h-full w-full -rotate-90" viewBox="0 0 36 36">
-                    <circle cx="18" cy="18" r="14" stroke="#f1f5f9" strokeWidth="3.5" fill="transparent" />
-                    <circle
-                      cx="18" cy="18" r="14"
-                      stroke={displayRate === 100 ? '#10b981' : '#6366f1'}
-                      strokeWidth="3.5" fill="transparent"
-                      strokeDasharray={`${2 * Math.PI * 14}`}
-                      strokeDashoffset={`${2 * Math.PI * 14 * (1 - displayRate / 100)}`}
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                  <span className="absolute inset-0 flex items-center justify-center text-[9px] font-extrabold text-indigo-600">
-                    {displayRate}%
-                  </span>
+              <div className="flex items-center gap-3 rounded-lg border border-slate-200 px-3 py-1.5">
+                <div
+                  className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-100"
+                  role="progressbar"
+                  aria-label="Sprint progress"
+                  aria-valuenow={displayRate}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
+                  <div
+                    className={`h-full rounded-full ${displayRate === 100 ? 'bg-emerald-500' : 'bg-indigo-500'}`}
+                    style={{ width: `${displayRate}%` }}
+                  />
                 </div>
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Progress</p>
-                  <p className="text-xs font-black text-slate-800">{displayDone}/{displayTotal}</p>
-                </div>
+                <span className="text-xs text-slate-600">
+                  <span className="font-semibold text-slate-900">{displayDone}/{displayTotal}</span> done
+                </span>
               </div>
             )}
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {/* ── Body ── */}
-      <div className="flex-1 px-8 py-8 w-full max-w-[1400px] mx-auto">
+      <div className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
         {isLead ? (
           <div className="space-y-6">
             {allMembersWork.length === 0 ? (
-              <p className="py-8 text-center text-sm text-slate-400">No team members found in this project.</p>
+              <p className="py-8 text-center text-sm text-slate-500">No team members found in this project.</p>
             ) : (
               allMembersWork.map((mw) => (
                 <MemberWorkSection key={mw.member.id} memberWork={mw} />
@@ -426,15 +410,7 @@ export default function MyWorkPage() {
   });
 
   if (!activeProjectId) {
-    return (
-      <div className="flex flex-1 flex-col items-center justify-center bg-slate-50/50 p-6 text-center">
-        <div className="mb-4 flex h-16 w-16 animate-bounce items-center justify-center rounded-2xl border border-slate-200/60 bg-white shadow-md">
-          <span className="text-2xl">📁</span>
-        </div>
-        <p className="text-base font-bold text-slate-800">No active project selected</p>
-        <p className="mt-1 max-w-xs text-xs text-slate-400">Select a project in the sidebar switcher to view your work.</p>
-      </div>
-    );
+    return <PageMessage title="No project selected">Pick a project in the sidebar to see your work.</PageMessage>;
   }
 
   if (isLoading) {
@@ -455,13 +431,9 @@ export default function MyWorkPage() {
 
   if (isError || !data) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center bg-slate-50/50 p-6 text-center">
-        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-red-200 bg-red-50 text-red-500 shadow-sm">
-          <span className="text-2xl">⚠️</span>
-        </div>
-        <p className="text-base font-bold text-slate-800">Failed to load your work</p>
-        <p className="mt-1 text-xs text-slate-400">Please try refreshing or choosing a different project.</p>
-      </div>
+      <PageMessage tone="error" title="Couldn't load your work">
+        Refresh the page, or pick a different project in the sidebar.
+      </PageMessage>
     );
   }
 
