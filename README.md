@@ -1,14 +1,14 @@
 # SprintFlow
 
-SprintFlow is a Scrum planning app for teams that track their work in Excel. Upload the workbook you already use and it turns into a live dashboard with sprints, epics, a Kanban board, and per-person capacity. If you don't have a spreadsheet yet, attach a spec and describe the work in plain text (or dictate it), and Gemini drafts the sprint plan for you.
+SprintFlow is a Scrum planning app for teams that track their work in Excel. Upload the workbook you already use and it turns into a live dashboard with sprints, epics, a Kanban board, and per-person capacity. If you don't have a spreadsheet yet, attach a spec and describe the work in plain text (or dictate it), and Gemini drafts the sprint plan, which you review before anything is saved.
 
-The idea is simple: the scrum master plans and assigns, team members update their own tasks, and everyone looks at the same board instead of emailing spreadsheets around.
+The scrum master plans and assigns work, team members update their own tasks, and everyone works from the same board instead of passing spreadsheets around.
 
 ## What's in it
 
-- **Overview** — sprint health, capacity, and task counts for the active project
-- **Sprints** — board grouped by epic; **Flow** is the drag-and-drop Kanban view
-- **My Work** — members see their own assignments, leads and admins see everyone's
+- **Overview**: sprint health, capacity, and task counts for the active project
+- **Sprints**: tasks grouped by epic; **Flow** is the drag-and-drop Kanban view
+- **My Work**: members see their own assignments, leads and admins see everyone's
 - **Team capacity and Backlog** views
 - **Excel import** with column mapping, row-level validation, preview, and rollback
 - **AI sprint generation** from a PRD or spec file plus typed or dictated context
@@ -80,9 +80,9 @@ Required env vars: `DATABASE_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `C
 
 There are three levels that matter day to day:
 
-- **Super admin** — manages users at `/settings/admin`, bypasses project checks, stays out of assignee rosters. Set via seed or the admin API.
-- **Lead** — per project. Creates and edits tasks, sprints, epics, and assignments; imports work; sees the whole team's load.
-- **Member** — the default. Reads everything, but only updates workflow fields (done, blocked, deferred, column) on tasks assigned to them.
+- **Super admin**: manages users at `/settings/admin`, bypasses project checks, stays out of assignee rosters. Set via seed or the admin API.
+- **Lead**: per project. Creates and edits tasks, sprints, epics, and assignments; imports work; sees the whole team's load.
+- **Member**: the default. Reads everything, but only updates workflow fields (done, blocked, deferred, column) on tasks assigned to them.
 
 Users whose email matches `ALLOWED_EMAIL_DOMAINS` can log in with the `DEFAULT_MEMBER_PASSWORD` and get provisioned automatically as members, forced to change their password on first login. Super admin emails (`SUPER_ADMIN_EMAILS`) are excluded from this and must be seeded.
 
@@ -107,6 +107,7 @@ docker-compose.yml        Full stack, for self-hosting
 | Task | Command |
 |------|---------|
 | Typecheck | `pnpm typecheck` |
+| Tests | `pnpm test` |
 | Format | `pnpm format` |
 | Browse the database | `pnpm --filter @sprintflow/db studio` |
 | Regenerate Prisma client | `pnpm db:generate` |
